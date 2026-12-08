@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌳 САЯБАҚТА 🦋 — Танымдық ойындар</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение дружелюбного шрифта Montserrat Alternates / Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #4FC3F7 0%, #B3E5FC 40%, #E8F5E9 75%, #C8E6C9 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Декоративное солнце в углу */
+        .sun-glow {
+            position: fixed;
+            top: -35px;
+            right: -35px;
+            width: 130px;
+            height: 130px;
+            background: radial-gradient(circle, #FFD54F 35%, rgba(255, 213, 79, 0.3) 70%, transparent 100%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+            animation: pulseSun 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseSun {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* Анимация плывущих облаков */
+        .cloud {
+            position: fixed;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.75;
+            animation: driftCloud linear infinite;
+        }
+
+        @keyframes driftCloud {
+            0% { transform: translateX(-120px); }
+            100% { transform: translateX(110vw); }
+        }
+
+        /* Анимация порхающих бабочек и лепестков */
+        .butterfly {
+            position: fixed;
+            z-index: 0;
+            pointer-events: none;
+            animation: flutter ease-in-out infinite;
+        }
+
+        @keyframes flutter {
+            0% { transform: translate(0, 0) rotate(-8deg) scale(1); }
+            25% { transform: translate(25px, -20px) rotate(10deg) scale(1.05); }
+            50% { transform: translate(50px, 5px) rotate(-5deg) scale(0.95); }
+            75% { transform: translate(20px, 20px) rotate(12deg) scale(1.05); }
+            100% { transform: translate(0, 0) rotate(-8deg) scale(1); }
+        }
+
+        /* Плавное появление карточек */
+        @keyframes slideUpPop {
+            0% { transform: translateY(18px) scale(0.95); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-card {
+            animation: slideUpPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Тряска при ошибке */
+        @keyframes wobble {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-wobble {
+            animation: wobble 0.38s ease-in-out;
+        }
+
+        /* Праздничные лепестки / конфетти */
+        .petal-confetti {
+            position: fixed;
+            z-index: 50;
+            pointer-events: none;
+            animation: petalFall 3.2s ease-out forwards;
+        }
+        @keyframes petalFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+        }
+
+        /* Объемные кнопки-таблетки в стиле парка */
+        .park-btn {
+            transition: all 0.14s ease;
+            box-shadow: 0 5px 0 rgba(27, 94, 32, 0.25);
+        }
+        .park-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(27, 94, 32, 0.25);
+        }
+    </style>
+</head>
+<body class="text-emerald-950 flex flex-col items-center justify-between p-3 sm:p-5 relative">
+
+    <!-- Декоративное солнце и фоновые элементы -->
+    <div class="sun-glow"></div>
+    <div id="sky-decorations"></div>
+
+    <!-- Верхняя панель управления и счета -->
+    <header class="w-full max-w-lg z-10 flex items-center justify-between bg-white/90 backdrop-blur-md rounded-full px-4 py-2.5 shadow-lg border-2 border-sky-200">
+        <button id="sound-toggle" onclick="toggleSound()" class="flex items-center gap-1.5 bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold px-3.5 py-1.5 rounded-full text-xs sm:text-sm transition active:scale-95">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">Дыбыс қосулы</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-green-500 text-white font-black px-4 py-1.5 rounded-full shadow-sm text-sm sm:text-base">
+            <span>Ұпай:</span>
+            <span id="score-counter">0 / 14</span>
+            <span>⭐</span>
+        </div>
+
+        <button onclick="resetToStart()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold p-2 rounded-full text-sm transition active:scale-95" title="Басынан бастау">
+            🏠
+        </button>
+    </header>
+
+    <!-- Основной контейнер игры -->
+    <main id="game-root" class="w-full max-w-lg z-10 my-auto py-3">
+        <!-- Экраны рендерятся динамически -->
+    </main>
+
+    <!-- Нижняя декоративная полоса травы -->
+    <footer class="w-full max-w-lg z-10 text-center text-xs sm:text-sm font-extrabold text-emerald-900/80 py-1.5">
+        🌳 3-сынып • «Саябақта» интерактивті ойыны 🦋
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. TELEGRAM WEB APP ИНИЦИАЛИЗАЦИЯ
+        // ==========================================
+        try {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
+            }
+        } catch (e) {}
+
+        // ==========================================
+        // 2. ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO API)
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = soundEnabled ? 'Дыбыс қосулы' : 'Дыбыс өшірулі';
+            if (soundEnabled) {
+                ensureAudio();
+                playPopSound();
+            }
+        }
+
+        // Звук легкого щелчка при нажатии
+        function playPopSound() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(920, audioCtx.currentTime + 0.07);
+                gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.07);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.07);
+            } catch (e) {}
+        }
+
+        // Звонкая птичья трель / мажорное арпеджио при правильном ответе
+        function playParkChime() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const notes = [587.33, 739.99, 880.00, 1174.66]; // D5 - F#5 - A5 - D6
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const t = audioCtx.currentTime + i * 0.08;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.exponentialRampToValueAtTime(0.008, t + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.28);
+                });
+            } catch (e) {}
+        }
+
+        // Мягкий звук при ошибке
+        function playSoftBoing() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(260, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(145, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch (e) {}
+        }
+
+        // Финальные фанфары при завершении всех 3 игр
+        function playVictoryMelody() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const seq = [
+                    { f: 587.33, t: 0.00, d: 0.14 },
+                    { f: 739.99, t: 0.14, d: 0.14 },
+                    { f: 880.00, t: 0.28, d: 0.14 },
+                    { f: 1174.66, t: 0.42, d: 0.35 },
+                    { f: 987.77, t: 0.80, d: 0.15 },
+                    { f: 1174.66, t: 0.96, d: 0.50 }
+                ];
+                seq.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const start = audioCtx.currentTime + n.t;
+                    osc.frequency.setValueAtTime(n.f, start);
+                    gain.gain.setValueAtTime(0.22, start);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + n.d);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + n.d);
+                });
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 3. БАЗА ДАННЫХ ИГРЫ «САЯБАҚТА» (14 ВОПРОСОВ)
+        // ==========================================
+        const PARK_ROUNDS = [
+            {
+                roundNumber: 1,
+                badge: "1-ойын",
+                title: "1-ойын. «Артық сөзді тап»",
+                rule: "Берілген сөздердің ішінен саябаққа қатысы жоқ артық сөзді табыңыз:",
+                type: "odd",
+                items: [
+                    {
+                        prompt: "1-тапсырма: Саябаққа қатысы жоқ сөз қайсы?",
+                        options: [
+                            { text: "Ағаш", emoji: "🌳" },
+                            { text: "Гүл", emoji: "🌸" },
+                            { text: "Орындық", emoji: "🪑" },
+                            { text: "Тоңазытқыш", emoji: "🧊" }
+                        ],
+                        correct: "Тоңазытқыш",
+                        reviewLabel: "Ағаш, гүл, орындық, тоңазытқыш"
+                    },
+                    {
+                        prompt: "2-тапсырма: Саябаққа қатысы жоқ сөз қайсы?",
+                        options: [
+                            { text: "Көбелек", emoji: "🦋" },
+                            { text: "Құс", emoji: "🐦" },
+                            { text: "Қоян", emoji: "🐇" },
+                            { text: "Ұшақ", emoji: "✈️" }
+                        ],
+                        correct: "Ұшақ",
+                        reviewLabel: "Көбелек, құс, қоян, ұшақ"
+                    },
+                    {
+                        prompt: "3-тапсырма: Саябаққа қатысы жоқ сөз қайсы?",
+                        options: [
+                            { text: "Әткеншек", emoji: "🛝" },
+                            { text: "Субұрқақ", emoji: "⛲" },
+                            { text: "Орындық", emoji: "🪑" },
+                            { text: "Теледидар", emoji: "📺" }
+                        ],
+                        correct: "Теледидар",
+                        reviewLabel: "Әткеншек, субұрқақ, орындық, теледидар"
+                    },
+                    {
+                        prompt: "4-тапсырма: Саябаққа қатысы жоқ сөз қайсы?",
+                        options: [
+                            { text: "Гүл", emoji: "🌼" },
+                            { text: "Ағаш", emoji: "🌲" },
+                            { text: "Шөп", emoji: "🌿" },
+                            { text: "Кастрөл", emoji: "🍲" }
+                        ],
+                        correct: "Кастрөл",
+                        reviewLabel: "Гүл, ағаш, шөп, кастрөл"
+                    }
+                ]
+            },
+            {
+                roundNumber: 2,
+                badge: "2-ойын",
+                title: "2-ойын. «Сөйлемді аяқта»",
+                rule: "Сөйлемдердің жалғасын мағынасына қарай дұрыс тауып басыңыз:",
+                type: "sentence",
+                items: [
+                    {
+                        prompt: "1. Саябақта әдемі ... өседі.",
+                        completedSentence: "Саябақта әдемі гүлдер өседі.",
+                        options: [
+                            { text: "гүлдер", emoji: "🌺" },
+                            { text: "теледидарлар", emoji: "📺" },
+                            { text: "машиналар", emoji: "🚗" }
+                        ],
+                        correct: "гүлдер",
+                        reviewLabel: "Саябақта әдемі ... өседі."
+                    },
+                    {
+                        prompt: "2. Ағаштың бұтағында ... отыр.",
+                        completedSentence: "Ағаштың бұтағында құс отыр.",
+                        options: [
+                            { text: "құс", emoji: "🐦" },
+                            { text: "балық", emoji: "🐟" },
+                            { text: "піл", emoji: "🐘" }
+                        ],
+                        correct: "құс",
+                        reviewLabel: "Ағаштың бұтағында ... отыр."
+                    },
+                    {
+                        prompt: "3. Балалар ... ойнап жүр.",
+                        completedSentence: "Балалар әткеншекте ойнап жүр.",
+                        options: [
+                            { text: "әткеншекте", emoji: "🛝" },
+                            { text: "шкафта", emoji: "🚪" },
+                            { text: "мұздатқышта", emoji: "🧊" }
+                        ],
+                        correct: "әткеншекте",
+                        reviewLabel: "Балалар ... ойнап жүр."
+                    },
+                    {
+                        prompt: "4. Адамдар орындықта ... .",
+                        completedSentence: "Адамдар орындықта демалады.",
+                        options: [
+                            { text: "демалады", emoji: "😌" },
+                            { text: "ұшады", emoji: "🦅" },
+                            { text: "жүзеді", emoji: "🏊" }
+                        ],
+                        correct: "демалады",
+                        reviewLabel: "Адамдар орындықта ... ."
+                    },
+                    {
+                        prompt: "5. Саябақты таза ... керек.",
+                        completedSentence: "Саябақты таза ұстау керек.",
+                        options: [
+                            { text: "ұстау", emoji: "✨" },
+                            { text: "шашу", emoji: "🗑️" },
+                            { text: "сындыру", emoji: "💥" }
+                        ],
+                        correct: "ұстау",
+                        reviewLabel: "Саябақты таза ... керек."
+                    }
+                ]
+            },
+            {
+                roundNumber: 3,
+                badge: "3-ойын",
+                title: "3-ойын. «Жасырын сөзді тап»",
+                rule: "Жұмбақты мұқият оқып, жасырынған сөзді табыңыз:",
+                type: "riddle",
+                items: [
+                    {
+                        riddleNum: "1-жұмбақ",
+                        prompt: "Жазда жайқалып өседі, түрлі түске енеді.",
+                        options: [
+                            { text: "Гүл", emoji: "🌷" },
+                            { text: "Қар", emoji: "❄️" },
+                            { text: "Тас", emoji: "🪨" }
+                        ],
+                        correct: "Гүл",
+                        reviewLabel: "1-жұмбақ: Жазда жайқалып өседі, түрлі түске енеді."
+                    },
+                    {
+                        riddleNum: "2-жұмбақ",
+                        prompt: "Бұтақта тұрады, таңертең ән салады.",
+                        options: [
+                            { text: "Құс", emoji: "🕊️" },
+                            { text: "Қоян", emoji: "🐇" },
+                            { text: "Көбелек", emoji: "🦋" }
+                        ],
+                        correct: "Құс",
+                        reviewLabel: "2-жұмбақ: Бұтақта тұрады, таңертең ән салады."
+                    },
+                    {
+                        riddleNum: "3-жұмбақ",
+                        prompt: "Балалар оған отырып, алға-артқа тербеледі.",
+                        options: [
+                            { text: "Әткеншек", emoji: "🛝" },
+                            { text: "Орындық", emoji: "🪑" },
+                            { text: "Субұрқақ", emoji: "⛲" }
+                        ],
+                        correct: "Әткеншек",
+                        reviewLabel: "3-жұмбақ: Балалар оған отырып, алға-артқа тербеледі."
+                    },
+                    {
+                        riddleNum: "4-жұмбақ",
+                        prompt: "Суым жоғары шашырайды, саябаққа сән сыйлаймын.",
+                        options: [
+                            { text: "Субұрқақ", emoji: "⛲" },
+                            { text: "Ағаш", emoji: "🌳" },
+                            { text: "Шөп", emoji: "🌱" }
+                        ],
+                        correct: "Субұрқақ",
+                        reviewLabel: "4-жұмбақ: Суым жоғары шашырайды, саябаққа сән сыйлаймын."
+                    },
+                    {
+                        riddleNum: "5-жұмбақ",
+                        prompt: "Діңім бар, бұтағым бар, жазда көлеңке сыйлаймын.",
+                        options: [
+                            { text: "Ағаш", emoji: "🌳" },
+                            { text: "Гүл", emoji: "🌻" },
+                            { text: "Көбелек", emoji: "🦋" }
+                        ],
+                        correct: "Ағаш",
+                        reviewLabel: "5-жұмбақ: Діңім бар, бұтағым бар, жазда көлеңке сыйлаймын."
+                    }
+                ]
+            }
+        ];
+
+        const TOTAL_QUESTIONS = PARK_ROUNDS.reduce((acc, r) => acc + r.items.length, 0); // 14
+
+        // ==========================================
+        // 4. СОСТОЯНИЕ ИГРЫ
+        // ==========================================
+        let gameState = {
+            screen: 'start', // 'start', 'play', 'results'
+            roundIdx: 0,
+            itemIdx: 0,
+            score: 0,
+            locked: false,
+            userHistory: []
+        };
+
+        // Создание облаков и порхающих бабочек на фоне
+        function spawnParkBackground() {
+            const sky = document.getElementById('sky-decorations');
+            // Облака
+            for (let i = 0; i < 4; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud text-4xl sm:text-5xl';
+                cloud.textContent = '☁️';
+                cloud.style.top = (8 + i * 14) + 'vh';
+                cloud.style.animationDuration = (24 + i * 7) + 's';
+                cloud.style.animationDelay = (-i * 6) + 's';
+                sky.appendChild(cloud);
+            }
+            // Бабочки и цветочки
+            const icons = ['🦋', '🌸', '🌼', '🦋', '🍃'];
+            for (let j = 0; j < 8; j++) {
+                const b = document.createElement('div');
+                b.className = 'butterfly text-xl sm:text-2xl';
+                b.textContent = icons[j % icons.length];
+                b.style.left = (8 + Math.random() * 80) + 'vw';
+                b.style.top = (15 + Math.random() * 70) + 'vh';
+                b.style.animationDuration = (4 + Math.random() * 4) + 's';
+                b.style.animationDelay = (Math.random() * 3) + 's';
+                sky.appendChild(b);
+            }
+        }
+
+        // Праздничные лепестки при победе
+        function launchCelebrationPetals() {
+            const emojis = ['🌸', '🌼', '🦋', '⭐', '🌿', '🎉'];
+            for (let i = 0; i < 36; i++) {
+                const p = document.createElement('div');
+                p.className = 'petal-confetti text-xl sm:text-2xl';
+                p.textContent = emojis[i % emojis.length];
+                p.style.left = Math.random() * 95 + 'vw';
+                p.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+                p.style.animationDelay = (Math.random() * 0.4) + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 4200);
+            }
+        }
+
+        function updateTopScore() {
+            document.getElementById('score-counter').textContent = `${gameState.score} / ${TOTAL_QUESTIONS}`;
+        }
+
+        function shuffleOptions(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ==========================================
+        // 5. УПРАВЛЕНИЕ ЭКРАНАМИ
+        // ==========================================
+        function resetToStart() {
+            playPopSound();
+            gameState = {
+                screen: 'start',
+                roundIdx: 0,
+                itemIdx: 0,
+                score: 0,
+                locked: false,
+                userHistory: []
+            };
+            updateTopScore();
+            renderScreen();
+        }
+
+        function beginAdventure() {
+            playPopSound();
+            gameState.screen = 'play';
+            gameState.roundIdx = 0;
+            gameState.itemIdx = 0;
+            gameState.score = 0;
+            gameState.locked = false;
+            gameState.userHistory = [];
+            updateTopScore();
+            renderScreen();
+        }
+
+        // Стартовый экран
+        function renderStartScreen() {
+            const root = document.getElementById('game-root');
+            root.innerHTML = `
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-7 shadow-2xl border-4 border-emerald-400 animate-card text-center">
+                    <!-- Декоративная мини-сцена парка -->
+                    <div class="bg-gradient-to-b from-sky-100 to-emerald-100 rounded-2xl py-3 px-4 mb-4 border-2 border-emerald-200 flex items-center justify-center gap-3 text-3xl sm:text-4xl">
+                        <span>🌳</span>
+                        <span>⛲</span>
+                        <span>🦋</span>
+                        <span>🛝</span>
+                        <span>🪑</span>
+                    </div>
+
+                    <div class="inline-block bg-emerald-100 text-emerald-800 font-black px-3.5 py-1 rounded-full text-xs sm:text-sm mb-2">
+                        ОҚУШЫЛАРҒА АРНАЛҒАН ИНТЕРАКТИВТІ ОЙЫНДАР
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl font-black text-emerald-700 mb-2 tracking-tight">
+                        🌳 САЯБАҚТА 🦋
+                    </h1>
+
+                    <p class="text-emerald-900 font-bold text-sm sm:text-base mb-5 leading-relaxed">
+                        Сәлем, жас дос! Саябаққа серуенге шығып, 3 қызықты кезеңнен (14 тапсырма) өт те, біліміңді тексер!
+                    </p>
+
+                    <!-- Карточки 3 этапов -->
+                    <div class="grid grid-cols-1 gap-2.5 text-left mb-6">
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                            <span class="text-2xl">🔍</span>
+                            <div>
+                                <div class="font-black text-emerald-950 text-sm sm:text-base">1-ойын. «Артық сөзді тап»</div>
+                                <div class="text-xs font-bold text-emerald-700">4 тапсырма</div>
+                            </div>
+                        </div>
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                            <span class="text-2xl">✍️</span>
+                            <div>
+                                <div class="font-black text-sky-950 text-sm sm:text-base">2-ойын. «Сөйлемді аяқта»</div>
+                                <div class="text-xs font-bold text-sky-700">5 тапсырма</div>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                            <span class="text-2xl">🧩</span>
+                            <div>
+                                <div class="font-black text-amber-950 text-sm sm:text-base">3-ойын. «Жасырын сөзді тап»</div>
+                                <div class="text-xs font-bold text-amber-700">5 жұмбақ</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="beginAdventure()" class="park-btn w-full bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 text-white font-black text-lg sm:text-xl py-4 px-6 rounded-full flex items-center justify-center gap-2">
+                        <span>Ойынды бастау</span>
+                        <span>▶</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Игровой экран (вопрос)
+        function renderPlayScreen() {
+            const round = PARK_ROUNDS[gameState.roundIdx];
+            const item = round.items[gameState.itemIdx];
+
+            // Общий номер вопроса из 14
+            let globalIndex = 0;
+            for (let r = 0; r < gameState.roundIdx; r++) {
+                globalIndex += PARK_ROUNDS[r].items.length;
+            }
+            globalIndex += gameState.itemIdx;
+            const progressPct = Math.round((globalIndex / TOTAL_QUESTIONS) * 100);
+
+            if (!item._shuffled) {
+                item._shuffled = shuffleOptions(item.options);
+            }
+
+            const root = document.getElementById('game-root');
+            root.innerHTML = `
+                <div id="active-card" class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-emerald-400 animate-card">
+                    <!-- Бейдж раунда и счетчик -->
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="bg-emerald-600 text-white font-black px-3.5 py-1 rounded-full text-xs sm:text-sm shadow-sm">
+                            ${round.badge} (${gameState.itemIdx + 1}/${round.items.length})
+                        </span>
+                        <span class="text-xs sm:text-sm font-extrabold text-sky-800 bg-sky-100 px-3 py-1 rounded-full">
+                            Жалпы: ${globalIndex + 1} / ${TOTAL_QUESTIONS}
+                        </span>
+                    </div>
+
+                    <!-- Полоса прогресса -->
+                    <div class="w-full bg-emerald-100 h-3 rounded-full overflow-hidden mb-4 border border-emerald-200">
+                        <div class="bg-gradient-to-r from-sky-400 via-emerald-500 to-green-500 h-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                    </div>
+
+                    <!-- Заголовок игры и правило -->
+                    <div class="mb-3">
+                        <h2 class="font-black text-emerald-800 text-base sm:text-lg">${round.title}</h2>
+                        <p class="text-xs sm:text-sm font-bold text-emerald-700/90 mt-0.5">${round.rule}</p>
+                    </div>
+
+                    <!-- Карточка с заданием / загадкой -->
+                    <div class="bg-gradient-to-br from-sky-50 via-white to-emerald-50 border-2 border-sky-300 rounded-2xl p-4 sm:p-5 mb-4 text-center shadow-inner">
+                        ${item.riddleNum ? `<div class="inline-block bg-amber-400 text-amber-950 font-black text-xs px-3 py-0.5 rounded-full mb-2 shadow-sm">✨ ${item.riddleNum}</div>` : ''}
+                        <div class="text-lg sm:text-xl font-black text-emerald-950 leading-snug">
+                            ${item.prompt}
+                        </div>
+                    </div>
+
+                    <!-- Карточки вариантов ответа -->
+                    <div class="grid ${round.type === 'odd' ? 'grid-cols-2' : 'grid-cols-1'} gap-3">
+                        ${item._shuffled.map(opt => `
+                            <button
+                                onclick="selectOption('${opt.text.replace(/'/g, "\\'")}', this)"
+                                data-val="${opt.text}"
+                                class="choice-card park-btn w-full bg-white hover:bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 sm:p-4 flex ${round.type === 'odd' ? 'flex-col justify-center text-center' : 'flex-row items-center text-left'} gap-2 font-black text-emerald-950 text-base sm:text-lg transition"
+                            >
+                                <span class="text-3xl sm:text-4xl">${opt.emoji}</span>
+                                <span class="leading-tight">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Блок результата после ответа -->
+                    <div id="answer-feedback" class="hidden mt-4"></div>
+                </div>
+            `;
+        }
+
+        // Проверка ответа
+        function selectOption(chosenText, btnEl) {
+            if (gameState.locked) return;
+            gameState.locked = true;
+
+            const round = PARK_ROUNDS[gameState.roundIdx];
+            const item = round.items[gameState.itemIdx];
+            const isRight = chosenText === item.correct;
+
+            gameState.userHistory.push({
+                roundBadge: round.badge,
+                roundTitle: round.title,
+                questionText: item.reviewLabel,
+                chosen: chosenText,
+                correct: item.correct,
+                isRight: isRight
+            });
+
+            // Раскрашиваем карточки
+            const cards = document.querySelectorAll('.choice-card');
+            cards.forEach(card => {
+                card.disabled = true;
+                const val = card.getAttribute('data-val');
+                if (val === item.correct) {
+                    card.classList.remove('bg-white', 'border-emerald-300');
+                    card.classList.add('bg-emerald-500', 'border-emerald-700', 'text-white');
+                } else if (val === chosenText && !isRight) {
+                    card.classList.remove('bg-white', 'border-emerald-300');
+                    card.classList.add('bg-rose-500', 'border-rose-700', 'text-white');
+                } else {
+                    card.classList.add('opacity-45');
+                }
+            });
+
+            if (isRight) {
+                playParkChime();
+                gameState.score += 1;
+                updateTopScore();
+            } else {
+                playSoftBoing();
+                document.getElementById('active-card').classList.add('animate-wobble');
+            }
+
+            const fb = document.getElementById('answer-feedback');
+            fb.classList.remove('hidden');
+            fb.classList.add('animate-card');
+
+            const isVeryLast = (gameState.roundIdx === PARK_ROUNDS.length - 1) && (gameState.itemIdx === round.items.length - 1);
+            const btnLabel = isVeryLast ? "Қорытындыны көру 🏆" : "Келесі тапсырма ➡️";
+
+            // Для 2-й игры показываем полное собранное предложение
+            const sentenceHighlight = item.completedSentence
+                ? `<div class="bg-white/90 text-emerald-900 font-black px-3 py-1.5 rounded-xl border border-emerald-300 text-sm sm:text-base mb-2.5">✅ «${item.completedSentence}»</div>`
+                : '';
+
+            if (isRight) {
+                fb.innerHTML = `
+                    <div class="bg-emerald-100 border-2 border-emerald-400 rounded-2xl p-4 text-center">
+                        <div class="text-lg sm:text-xl font-black text-emerald-800 mb-1">🦋 Өте жақсы! Дұрыс жауап! (+1 ⭐)</div>
+                        ${sentenceHighlight}
+                        <button onclick="goNext()" class="park-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 px-6 rounded-full text-base sm:text-lg mt-1">
+                            ${btnLabel}
+                        </button>
+                    </div>
+                `;
+            } else {
+                fb.innerHTML = `
+                    <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl p-4 text-center">
+                        <div class="text-lg font-black text-amber-900 mb-1">🤔 Қате! Дұрыс жауабы: <span class="text-emerald-700 underline">${item.correct}</span></div>
+                        ${sentenceHighlight}
+                        <button onclick="goNext()" class="park-btn w-full bg-sky-600 hover:bg-sky-700 text-white font-black py-3.5 px-6 rounded-full text-base sm:text-lg mt-1">
+                            ${btnLabel}
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Переход к следующему вопросу или к экрану результатов
+        function goNext() {
+            playPopSound();
+            const round = PARK_ROUNDS[gameState.roundIdx];
+            delete round.items[gameState.itemIdx]._shuffled;
+            gameState.locked = false;
+
+            if (gameState.itemIdx < round.items.length - 1) {
+                gameState.itemIdx += 1;
+                renderScreen();
+            } else if (gameState.roundIdx < PARK_ROUNDS.length - 1) {
+                gameState.roundIdx += 1;
+                gameState.itemIdx = 0;
+                renderScreen();
+            } else {
+                // Все 3 игры пройдены
+                playVictoryMelody();
+                launchCelebrationPetals();
+                gameState.screen = 'results';
+                renderScreen();
+            }
+        }
+
+        // Итоговый экран со списком всех 14 правильных ответов
+        function renderResultsScreen() {
+            const root = document.getElementById('game-root');
+            root.innerHTML = `
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-emerald-400 animate-card text-center">
+                    <div class="text-5xl mb-2">🏆🌳🦋</div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-emerald-700 mb-1">
+                        Ойынның қорытындысы
+                    </h2>
+                    <p class="text-emerald-950 font-black text-base sm:text-lg mb-3">
+                        Жарайсың! Барлық тапсырманы тамаша орындадың! 🌟
+                    </p>
+
+                    <div class="inline-block bg-gradient-to-r from-amber-300 to-yellow-300 text-amber-950 font-black text-xl sm:text-2xl px-6 py-2.5 rounded-full shadow-sm border-2 border-amber-400 mb-4">
+                        Нәтиже: ${gameState.score} / ${TOTAL_QUESTIONS} ⭐
+                    </div>
+
+                    <!-- Полный список всех 14 вопросов и правильных ответов -->
+                    <div class="text-left bg-emerald-50/90 rounded-2xl p-3.5 border-2 border-emerald-200 mb-5 max-h-72 overflow-y-auto space-y-2.5">
+                        <div class="font-black text-emerald-950 text-sm sm:text-base sticky top-0 bg-emerald-50 py-1 border-b border-emerald-200">
+                            📋 Барлық 14 тапсырманың дұрыс жауаптары:
+                        </div>
+                        ${gameState.userHistory.map((entry, idx) => `
+                            <div class="bg-white p-3 rounded-xl border-2 ${entry.isRight ? 'border-emerald-300' : 'border-amber-300'} shadow-sm text-xs sm:text-sm">
+                                <div class="text-[11px] font-black text-sky-600 uppercase">${entry.roundTitle}</div>
+                                <div class="font-bold text-emerald-950 mt-0.5">${idx + 1}. ${entry.questionText}</div>
+                                <div class="mt-1.5 inline-block bg-emerald-100 text-emerald-800 font-black px-2.5 py-1 rounded-lg">
+                                    ✅ Дұрыс жауабы: ${entry.correct}
+                                </div>
+                                ${!entry.isRight ? `<div class="text-xs font-bold text-rose-600 mt-1">❌ Сенің таңдауың: ${entry.chosen}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="beginAdventure()" class="park-btn w-full bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 text-white font-black py-4 px-6 rounded-full text-lg">
+                        Қайта ойнау 🔄
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderScreen() {
+            if (gameState.screen === 'start') {
+                renderStartScreen();
+            } else if (gameState.screen === 'play') {
+                renderPlayScreen();
+            } else if (gameState.screen === 'results') {
+                renderResultsScreen();
+            }
+        }
+
+        window.onload = function () {
+            spawnParkBackground();
+            renderScreen();
+        };
+    </script>
+</body>
+</html>

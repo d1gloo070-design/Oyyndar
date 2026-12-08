@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3-тақырып: «Ауылда» 🌾 | 3-сынып Қазақ тілі</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Inter for friendly, readable rounded typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #E0F7FA 0%, #F1F8E9 45%, #DCEDC8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Decorative rolling hills at bottom */
+        .farm-bg-hills {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 140px;
+            background: radial-gradient(ellipse at 20% 100%, #8BC34A 0%, #8BC34A 55%, transparent 56%),
+                        radial-gradient(ellipse at 85% 100%, #7CB342 0%, #7CB342 60%, transparent 61%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+        }
+
+        /* 3D Tactile Button Style for Kids */
+        .btn-3d {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18) !important;
+        }
+
+        /* Shake animation for wrong answer */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px) rotate(-1deg); }
+            40% { transform: translateX(8px) rotate(1deg); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.45s ease-in-out;
+        }
+
+        /* Pop-in animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Floating animation for emojis & sun */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* Sound wave pulse */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+            70% { transform: scale(1.02); box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .sound-pulse {
+            animation: pulseRing 1.8s infinite;
+        }
+
+        /* Custom wooden/parchment card border */
+        .farm-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 3px solid #A5D6A7;
+            box-shadow: 0 10px 25px -5px rgba(46, 125, 50, 0.14), 0 6px 0 #81C784;
+        }
+    </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+</script>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between p-3 sm:p-5 relative">
+
+    <!-- Background decorative hills -->
+    <div class="farm-bg-hills"></div>
+
+    <!-- Top Navigation / Status Header -->
+    <header class="w-full max-w-lg z-10 flex items-center justify-between bg-white/90 backdrop-blur-md border-2 border-amber-300 rounded-2xl px-3.5 py-2.5 shadow-sm mb-3">
+        <button id="homeBtn" onclick="goHome()" class="flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm px-3 py-1.5 rounded-xl transition active:scale-95">
+            <span>🏠</span>
+            <span id="homeBtnText">Мәзір</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 bg-yellow-100 border border-yellow-300 px-3 py-1 rounded-xl">
+            <span class="text-lg">⭐</span>
+            <span id="totalStarsDisplay" class="font-black text-amber-800 text-base">0 / 18</span>
+        </div>
+
+        <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Дыбысты қосу/өшіру" class="w-10 h-10 flex items-center justify-center bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xl transition active:scale-95">
+            🔊
+        </button>
+    </header>
+
+    <!-- Main App Container -->
+    <main id="appContainer" class="w-full max-w-lg z-10 flex-1 flex flex-col justify-center my-auto">
+        <!-- Dynamic Views Rendered Here -->
+    </main>
+
+    <!-- Toast / Feedback Banner -->
+    <div id="feedbackToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4 w-[90%] max-w-md">
+        <div id="feedbackToastInner" class="rounded-2xl px-5 py-3.5 shadow-xl border-2 text-center font-extrabold text-base sm:text-lg flex items-center justify-center gap-2">
+        </div>
+    </div>
+
+    <footer class="w-full max-w-lg z-10 text-center text-xs font-bold text-emerald-800/70 mt-4 pb-1">
+        3-сынып | Қазақ тілі • «Ауылда» 🌾
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. WEB AUDIO API SOUND ENGINE (No external MP3s needed)
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                initAudio();
+                playPopSound();
+            }
+        }
+
+        function playPopSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.09);
+        }
+
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const startTime = audioCtx.currentTime + idx * 0.075;
+                osc.frequency.setValueAtTime(freq, startTime);
+
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.linearRampToValueAtTime(0.22, startTime + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.26);
+            });
+        }
+
+        function playWrongSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(155, audioCtx.currentTime + 0.24);
+
+            gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.26);
+        }
+
+        function playFanfareSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const melody = [
+                { f: 523.25, t: 0, d: 0.14 },
+                { f: 659.25, t: 0.14, d: 0.14 },
+                { f: 783.99, t: 0.28, d: 0.14 },
+                { f: 1046.50, t: 0.44, d: 0.45 }
+            ];
+            melody.forEach(n => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const st = audioCtx.currentTime + n.t;
+                osc.frequency.setValueAtTime(n.f, st);
+                gain.gain.setValueAtTime(0.25, st);
+                gain.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(st);
+                osc.stop(st + n.d + 0.02);
+            });
+        }
+
+        // Play cute synthesized animal-like pitch contour when student taps the sound button in Game 2
+        function playAnimalHintSound(animalType) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            if (animalType === 'cow') {
+                // Low warm "Mooo"
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(145, now);
+                osc.frequency.linearRampToValueAtTime(130, now + 0.55);
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.16, now + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.62);
+            } else if (animalType === 'sheep') {
+                // Vibrato "Maaa"
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(310, now);
+                osc.frequency.linearRampToValueAtTime(290, now + 0.45);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.5);
+            } else if (animalType === 'horse') {
+                // Rising-falling whinny "Kis-kis"
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(480, now);
+                osc.frequency.exponentialRampToValueAtTime(740, now + 0.15);
+                osc.frequency.exponentialRampToValueAtTime(360, now + 0.42);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.46);
+            } else if (animalType === 'chicken') {
+                // Two short clucks "Qyt-qyt"
+                [0, 0.18].forEach(offset => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(520, now + offset);
+                    o.frequency.exponentialRampToValueAtTime(680, now + offset + 0.08);
+                    g.gain.setValueAtTime(0.18, now + offset);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(now + offset); o.stop(now + offset + 0.12);
+                });
+            } else if (animalType === 'dog') {
+                // Two barks "Aup-aup"
+                [0, 0.2].forEach(offset => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sawtooth';
+                    o.frequency.setValueAtTime(260, now + offset);
+                    o.frequency.exponentialRampToValueAtTime(160, now + offset + 0.11);
+                    g.gain.setValueAtTime(0.18, now + offset);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(now + offset); o.stop(now + offset + 0.14);
+                });
+            }
+        }
+
+        // ==========================================
+        // 2. CURRICULUM DATA (Strictly Kazakh, 3rd Grade)
+        // ==========================================
+        const GAME_DATA = {
+            game1: {
+                id: 1,
+                title: "1-ойын. «Артық сөзді тап»",
+                shortTitle: "Артық сөзді тап",
+                icon: "🔍",
+                color: "amber",
+                goal: "Ауылға қатысты сөздерді ажырату, сөздік қорды дамыту.",
+                rule: "Берілген сөздердің ішінен ауыл тақырыбына қатысы жоқ сөзді тап!",
+                questions: [
+                    {
+                        options: [
+                            { text: "Сиыр", emoji: "🐄", correct: false },
+                            { text: "Қой", emoji: "🐑", correct: false },
+                            { text: "Жылқы", emoji: "🐎", correct: false },
+                            { text: "Арыстан", emoji: "🦁", correct: true }
+                        ],
+                        explanation: "Арыстан — жабайы аң, ол ауылда тұрмайды!"
+                    },
+                    {
+                        options: [
+                            { text: "Қора", emoji: "🏚️", correct: false },
+                            { text: "Үй", emoji: "🏠", correct: false },
+                            { text: "Аула", emoji: "🏡", correct: false },
+                            { text: "Ұшақ", emoji: "✈️", correct: true }
+                        ],
+                        explanation: "Ұшақ аспанда ұшады, ауыл шаруашылығына жатпайды."
+                    },
+                    {
+                        options: [
+                            { text: "Сүт", emoji: "🥛", correct: false },
+                            { text: "Айран", emoji: "🥣", correct: false },
+                            { text: "Құрт", emoji: "⚪", correct: false },
+                            { text: "Телефон", emoji: "📱", correct: true }
+                        ],
+                        explanation: "Сүт, айран, құрт — сүт тағамдары. Ал телефон — артық сөз!"
+                    },
+                    {
+                        options: [
+                            { text: "Тауық", emoji: "🐔", correct: false },
+                            { text: "Әтеш", emoji: "🐓", correct: false },
+                            { text: "Қозы", emoji: "🐑", correct: false },
+                            { text: "Балық", emoji: "🐟", correct: true }
+                        ],
+                        explanation: "Балық суда тіршілік етеді, ал қалғандары — үй жануарлары мен құстары."
+                    },
+                    {
+                        options: [
+                            { text: "Шөп", emoji: "🌿", correct: false },
+                            { text: "Егін", emoji: "🌾", correct: false },
+                            { text: "Трактор", emoji: "🚜", correct: false },
+                            { text: "Теледидар", emoji: "📺", correct: true }
+                        ],
+                        explanation: "Шөп, егін, трактор — ауыл тіршілігіне қатысты сөздер."
+                    }
+                ]
+            },
+            game2: {
+                id: 2,
+                title: "2-ойын. «Жануарды таны»",
+                shortTitle: "Жануарды таны",
+                icon: "🐮",
+                color: "emerald",
+                goal: "Үй жануарларын тану және олардың дыбыстарын есте сақтау.",
+                rule: "Жануардың дыбысын оқы (немесе дыбыс түймесін бас) және оның атын тап!",
+                questions: [
+                    {
+                        soundText: "«Мө-ө-ө»",
+                        prompt: "«Мө-ө-ө» деп дыбыстайды. Бұл қандай жануар?",
+                        soundType: "cow",
+                        options: [
+                            { text: "Сиыр", emoji: "🐄", correct: true },
+                            { text: "Қой", emoji: "🐑", correct: false },
+                            { text: "Жылқы", emoji: "🐎", correct: false },
+                            { text: "Ит", emoji: "🐕", correct: false }
+                        ]
+                    },
+                    {
+                        soundText: "«Мә-ә-ә»",
+                        prompt: "«Мә-ә-ә» деп дыбыстайды. Бұл қандай жануар?",
+                        soundType: "sheep",
+                        options: [
+                            { text: "Сиыр", emoji: "🐄", correct: false },
+                            { text: "Қой", emoji: "🐑", correct: true },
+                            { text: "Тауық", emoji: "🐔", correct: false },
+                            { text: "Мысық", emoji: "🐈", correct: false }
+                        ]
+                    },
+                    {
+                        soundText: "«Кіс-кіс»",
+                        prompt: "«Кіс-кіс» деп дыбыстайды. Бұл қандай жануар?",
+                        soundType: "horse",
+                        options: [
+                            { text: "Ешкі", emoji: "🐐", correct: false },
+                            { text: "Жылқы", emoji: "🐎", correct: true },
+                            { text: "Сиыр", emoji: "🐄", correct: false },
+                            { text: "Әтеш", emoji: "🐓", correct: false }
+                        ]
+                    },
+                    {
+                        soundText: "«Қыт-қыт»",
+                        prompt: "«Қыт-қыт» деп дыбыстайды. Бұл қандай жануар?",
+                        soundType: "chicken",
+                        options: [
+                            { text: "Тауық", emoji: "🐔", correct: true },
+                            { text: "Қой", emoji: "🐑", correct: false },
+                            { text: "Ит", emoji: "🐕", correct: false },
+                            { text: "Жылқы", emoji: "🐎", correct: false }
+                        ]
+                    },
+                    {
+                        soundText: "«Әуп-әуп»",
+                        prompt: "«Әуп-әуп» деп дыбыстайды. Бұл қандай жануар?",
+                        soundType: "dog",
+                        options: [
+                            { text: "Мысық", emoji: "🐈", correct: false },
+                            { text: "Сиыр", emoji: "🐄", correct: false },
+                            { text: "Ит", emoji: "🐕", correct: true },
+                            { text: "Тауық", emoji: "🐔", correct: false }
+                        ]
+                    }
+                ],
+                extraTask: {
+                    title: "Қосымша тапсырма 🗣️",
+                    instruction: "Таңдаған жануарың туралы дауыстап бір сөйлем айт!",
+                    example: "Мысалы: «Сиыр сүт береді.»",
+                    buttonText: "Айттым! Орындадым ⭐"
+                }
+            },
+            game3: {
+                id: 3,
+                title: "3-ойын. «Сөйлемді толықтыр»",
+                shortTitle: "Сөйлемді толықтыр",
+                icon: "✍️",
+                color: "sky",
+                goal: "Сөйлем құрау қабілетін дамыту және жаңа сөздерді бекіту.",
+                rule: "Сөйлемдегі бос орынға қажетті сөзді таңда!",
+                questions: [
+                    {
+                        before: "Ауылда",
+                        after: "көп.",
+                        emoji: "🏡",
+                        answer: "жануарлар",
+                        options: ["жануарлар", "ұшақтар", "балықтар", "теледидарлар"]
+                    },
+                    {
+                        before: "Сиыр",
+                        after: "береді.",
+                        emoji: "🐄🥛",
+                        answer: "сүт",
+                        options: ["сүт", "жұмыртқа", "жүн", "алма"]
+                    },
+                    {
+                        before: "Жылқы",
+                        after: "жүгіреді.",
+                        emoji: "🐎🌿",
+                        answer: "далада",
+                        options: ["далада", "үйде", "суда", "аспанда"]
+                    },
+                    {
+                        before: "Тауық",
+                        after: "басады.",
+                        emoji: "🐔🥚",
+                        answer: "жұмыртқа",
+                        options: ["жұмыртқа", "сүт", "құрт", "шөп"]
+                    },
+                    {
+                        before: "Қойдың",
+                        after: "жұмсақ.",
+                        emoji: "🐑🧶",
+                        answer: "жүні",
+                        options: ["жүні", "мүйізі", "тұяғы", "құйрығы"]
+                    },
+                    {
+                        before: "Әжем ауылда",
+                        after: "тұрады.",
+                        emoji: "👵🏠",
+                        answer: "үйде",
+                        options: ["үйде", "қорада", "тракторда", "өзенде"]
+                    }
+                ],
+                extraTask: {
+                    title: "Қосымша шығармашылық тапсырма ✍️",
+                    instruction: "«Мен ауылды жақсы көремін, өйткені...» сөйлемін ауызша немесе төменге жазып аяқта!",
+                    placeholder: "Мысалы: ауылдың ауасы таза...",
+                    buttonText: "Аяқтау ⭐"
+                }
+            }
+        };
+
+        // ==========================================
+        // 3. APP STATE
+        // ==========================================
+        const state = {
+            currentView: 'menu', // 'menu', 'game1', 'game2', 'game3', 'extra2', 'extra3', 'victory'
+            playAllMode: false,
+            questionIndex: 0,
+            isAnswering: false,
+            scores: {
+                game1: 0, // max 5
+                game2: 0, // max 5
+                extra2: 0, // max 1
+                game3: 0, // max 6
+                extra3: 0  // max 1
+            },
+            completed: {
+                game1: false,
+                game2: false,
+                game3: false
+            },
+            customSentence: ""
+        };
+
+        // Max total stars = 5 + 5 + 1 + 6 + 1 = 18 stars
+        function getTotalStars() {
+            return state.scores.game1 + state.scores.game2 + state.scores.extra2 + state.scores.game3 + state.scores.extra3;
+        }
+
+        function updateHeaderStars() {
+            document.getElementById('totalStarsDisplay').textContent = `${getTotalStars()} / 18`;
+            const homeBtn = document.getElementById('homeBtn');
+            if (state.currentView === 'menu') {
+                homeBtn.classList.add('opacity-50', 'pointer-events-none');
+            } else {
+                homeBtn.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(text, type = 'success') {
+            const toast = document.getElementById('feedbackToast');
+            const inner = document.getElementById('feedbackToastInner');
+
+            if (type === 'success') {
+                inner.className = "rounded-2xl px-5 py-3 shadow-xl border-2 text-center font-extrabold text-base flex items-center justify-center gap-2 bg-emerald-500 border-emerald-300 text-white";
+            } else {
+                inner.className = "rounded-2xl px-5 py-3 shadow-xl border-2 text-center font-extrabold text-base flex items-center justify-center gap-2 bg-rose-500 border-rose-300 text-white";
+            }
+            inner.innerHTML = text;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 1800);
+        }
+
+        function triggerConfetti(small = false) {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: small ? 35 : 95,
+                    spread: small ? 55 : 80,
+                    origin: { y: 0.65 },
+                    colors: ['#4CAF50', '#FFC107', '#FF9800', '#03A9F4', '#E91E63']
+                });
+            }
+        }
+
+        // ==========================================
+        // 4. NAVIGATION & RENDER ROUTER
+        // ==========================================
+        function goHome() {
+            playPopSound();
+            state.currentView = 'menu';
+            state.playAllMode = false;
+            render();
+        }
+
+        function startGame(gameNum, playAll = false) {
+            initAudio();
+            playPopSound();
+            state.playAllMode = playAll;
+            state.questionIndex = 0;
+            state.isAnswering = false;
+
+            if (gameNum === 1) {
+                state.scores.game1 = 0;
+                state.currentView = 'game1';
+            } else if (gameNum === 2) {
+                state.scores.game2 = 0;
+                state.scores.extra2 = 0;
+                state.currentView = 'game2';
+            } else if (gameNum === 3) {
+                state.scores.game3 = 0;
+                state.scores.extra3 = 0;
+                state.currentView = 'game3';
+            }
+            render();
+        }
+
+        function render() {
+            updateHeaderStars();
+            const container = document.getElementById('appContainer');
+
+            switch (state.currentView) {
+                case 'menu':
+                    container.innerHTML = renderMenu();
+                    break;
+                case 'game1':
+                    container.innerHTML = renderGame1();
+                    break;
+                case 'game2':
+                    container.innerHTML = renderGame2();
+                    break;
+                case 'extra2':
+                    container.innerHTML = renderExtra2();
+                    break;
+                case 'game3':
+                    container.innerHTML = renderGame3();
+                    break;
+                case 'extra3':
+                    container.innerHTML = renderExtra3();
+                    break;
+                case 'victory':
+                    container.innerHTML = renderVictory();
+                    break;
+            }
+        }
+
+        // ==========================================
+        // 5. SCREEN TEMPLATES
+        // ==========================================
+        function renderMenu() {
+            const g1Stars = state.scores.game1;
+            const g2Stars = state.scores.game2 + state.scores.extra2;
+            const g3Stars = state.scores.game3 + state.scores.extra3;
+
+            return `
+                <div class="farm-card rounded-3xl p-5 sm:p-6 animate-pop">
+                    <!-- Hero Header -->
+                    <div class="text-center mb-5">
+                        <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full mb-2 border border-emerald-300">
+                            <span>📚 3-сынып</span>
+                            <span>•</span>
+                            <span>Қазақ тілі</span>
+                        </div>
+                        <div class="text-5xl sm:text-6xl my-2 animate-float">🌾🏡🐄</div>
+                        <h1 class="text-2xl sm:text-3xl font-black text-emerald-950 tracking-tight">
+                            3-тақырып: «Ауылда»
+                        </h1>
+                        <p class="text-slate-600 font-bold text-sm mt-1">
+                            Ойынды таңда да, жұлдызшалар жина!
+                        </p>
+                    </div>
+
+                    <!-- Play All Button -->
+                    <button onclick="startGame(1, true)" class="btn-3d w-full mb-4 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-amber-950 font-black text-base sm:text-lg py-3.5 px-5 rounded-2xl shadow-[0_5px_0_#D97706] flex items-center justify-center gap-2.5">
+                        <span class="text-2xl">🚀</span>
+                        <span>Барлық ойынды ретімен ойнау</span>
+                    </button>
+
+                    <!-- 3 Game Cards -->
+                    <div class="space-y-3">
+                        <!-- Game 1 Card -->
+                        <button onclick="startGame(1, false)" class="btn-3d w-full text-left bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3.5 shadow-[0_4px_0_#FCD34D] flex items-center justify-between transition">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-400/30 flex items-center justify-center text-2xl shrink-0">
+                                    🔍
+                                </div>
+                                <div>
+                                    <div class="text-xs font-extrabold text-amber-700 uppercase">1-ойын</div>
+                                    <div class="font-black text-slate-900 text-base sm:text-lg leading-tight">«Артық сөзді тап»</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">5 сұрақ • Сөздік қор</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end shrink-0 ml-2">
+                                <span class="bg-white border border-amber-300 text-amber-800 font-black text-xs px-2.5 py-1 rounded-xl">
+                                    ⭐ ${g1Stars}/5
+                                </span>
+                                ${state.completed.game1 ? '<span class="text-[11px] font-extrabold text-emerald-600 mt-1">Өтілді ✅</span>' : '<span class="text-xs font-extrabold text-amber-600 mt-1">Ойнау ▶</span>'}
+                            </div>
+                        </button>
+
+                        <!-- Game 2 Card -->
+                        <button onclick="startGame(2, false)" class="btn-3d w-full text-left bg-emerald-50 hover:bg-emerald-100/80 border-2 border-emerald-300 rounded-2xl p-3.5 shadow-[0_4px_0_#6EE7B7] flex items-center justify-between transition">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-400/30 flex items-center justify-center text-2xl shrink-0">
+                                    🐮
+                                </div>
+                                <div>
+                                    <div class="text-xs font-extrabold text-emerald-700 uppercase">2-ойын</div>
+                                    <div class="font-black text-slate-900 text-base sm:text-lg leading-tight">«Жануарды таны»</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">5 сұрақ + 🗣️ тапсырма</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end shrink-0 ml-2">
+                                <span class="bg-white border border-emerald-300 text-emerald-800 font-black text-xs px-2.5 py-1 rounded-xl">
+                                    ⭐ ${g2Stars}/6
+                                </span>
+                                ${state.completed.game2 ? '<span class="text-[11px] font-extrabold text-emerald-600 mt-1">Өтілді ✅</span>' : '<span class="text-xs font-extrabold text-emerald-600 mt-1">Ойнау ▶</span>'}
+                            </div>
+                        </button>
+
+                        <!-- Game 3 Card -->
+                        <button onclick="startGame(3, false)" class="btn-3d w-full text-left bg-sky-50 hover:bg-sky-100/80 border-2 border-sky-300 rounded-2xl p-3.5 shadow-[0_4px_0_#7DD3FC] flex items-center justify-between transition">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-sky-400/30 flex items-center justify-center text-2xl shrink-0">
+                                    ✍️
+                                </div>
+                                <div>
+                                    <div class="text-xs font-extrabold text-sky-700 uppercase">3-ойын</div>
+                                    <div class="font-black text-slate-900 text-base sm:text-lg leading-tight">«Сөйлемді толықтыр»</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">6 сөйлем + ✍️ тапсырма</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end shrink-0 ml-2">
+                                <span class="bg-white border border-sky-300 text-sky-800 font-black text-xs px-2.5 py-1 rounded-xl">
+                                    ⭐ ${g3Stars}/7
+                                </span>
+                                ${state.completed.game3 ? '<span class="text-[11px] font-extrabold text-emerald-600 mt-1">Өтілді ✅</span>' : '<span class="text-xs font-extrabold text-sky-600 mt-1">Ойнау ▶</span>'}
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // GAME 1: «Артық сөзді тап»
+        // ==========================================
+        function renderGame1() {
+            const game = GAME_DATA.game1;
+            const q = game.questions[state.questionIndex];
+            const progressPct = ((state.questionIndex) / game.questions.length) * 100;
+
+            return `
+                <div class="farm-card rounded-3xl p-5 sm:p-6 animate-pop">
+                    <!-- Top Game Title & Progress -->
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-amber-100 text-amber-900 font-black text-xs px-3 py-1 rounded-full border border-amber-300">
+                            ${game.title}
+                        </span>
+                        <span class="font-black text-sm text-slate-600">
+                            ${state.questionIndex + 1} / ${game.questions.length}
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-4">
+                        <div class="h-full bg-amber-400 transition-all duration-300 rounded-full" style="width: ${progressPct}%"></div>
+                    </div>
+
+                    <!-- Rule Box -->
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-5 text-center">
+                        <p class="text-sm sm:text-base font-extrabold text-amber-950">
+                            🤔 ${game.rule}
+                        </p>
+                    </div>
+
+                    <!-- 2x2 Grid of Word Cards -->
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4" id="optionsGrid">
+                        ${q.options.map((opt, idx) => `
+                            <button
+                                id="g1-opt-${idx}"
+                                onclick="handleGame1Answer(${idx})"
+                                class="btn-3d bg-white hover:bg-amber-50 border-3 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-[0_5px_0_#CBD5E1] flex flex-col items-center justify-center gap-2 transition cursor-pointer"
+                            >
+                                <span class="text-4xl sm:text-5xl">${opt.emoji}</span>
+                                <span class="font-black text-lg sm:text-xl text-slate-800">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Explanation box (hidden until answered) -->
+                    <div id="g1-explanation" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-bold text-sm text-center">
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleGame1Answer(idx) {
+            if (state.isAnswering) return;
+            initAudio();
+
+            const game = GAME_DATA.game1;
+            const q = game.questions[state.questionIndex];
+            const chosen = q.options[idx];
+            const btn = document.getElementById(`g1-opt-${idx}`);
+
+            if (chosen.correct) {
+                state.isAnswering = true;
+                state.scores.game1++;
+                updateHeaderStars();
+                playCorrectSound();
+                triggerConfetti(true);
+
+                btn.classList.remove('bg-white', 'border-slate-200', 'shadow-[0_5px_0_#CBD5E1]');
+                btn.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white', 'shadow-[0_5px_0_#059669]');
+                btn.querySelector('span:last-child').classList.add('text-white');
+
+                const expBox = document.getElementById('g1-explanation');
+                expBox.innerHTML = `🎉 Дұрыс! ${q.explanation}`;
+                expBox.classList.remove('hidden');
+
+                showToast('⭐ Жарайсың! Дұрыс таптың!', 'success');
+
+                setTimeout(() => {
+                    state.isAnswering = false;
+                    if (state.questionIndex + 1 < game.questions.length) {
+                        state.questionIndex++;
+                        render();
+                    } else {
+                        state.completed.game1 = true;
+                        if (state.playAllMode) {
+                            startGame(2, true);
+                        } else {
+                            state.currentView = 'victory';
+                            render();
+                        }
+                    }
+                }, 1700);
+            } else {
+                playWrongSound();
+                btn.classList.remove('animate-shake');
+                void btn.offsetWidth; // trigger reflow
+                btn.classList.add('animate-shake', 'bg-rose-100', 'border-rose-400');
+                showToast('❌ Бұл сөз ауылға қатысты. Басқасын таңдап көр!', 'error');
+            }
+        }
+
+        // ==========================================
+        // GAME 2: «Жануарды таны»
+        // ==========================================
+        function renderGame2() {
+            const game = GAME_DATA.game2;
+            const q = game.questions[state.questionIndex];
+            const progressPct = ((state.questionIndex) / game.questions.length) * 100;
+
+            return `
+                <div class="farm-card rounded-3xl p-5 sm:p-6 animate-pop">
+                    <!-- Top Header -->
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-emerald-100 text-emerald-900 font-black text-xs px-3 py-1 rounded-full border border-emerald-300">
+                            ${game.title}
+                        </span>
+                        <span class="font-black text-sm text-slate-600">
+                            ${state.questionIndex + 1} / ${game.questions.length}
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-4">
+                        <div class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: ${progressPct}%"></div>
+                    </div>
+
+                    <!-- Sound Bubble Card -->
+                    <div class="bg-gradient-to-b from-amber-50 to-yellow-100 border-2 border-amber-300 rounded-2xl p-4 mb-5 text-center">
+                        <button onclick="playAnimalHintSound('${q.soundType}')" class="sound-pulse inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xl sm:text-2xl px-6 py-3 rounded-2xl shadow-md mb-2.5 transition active:scale-95">
+                            <span>🔊</span>
+                            <span>${q.soundText}</span>
+                        </button>
+                        <p class="text-base sm:text-lg font-extrabold text-slate-800">
+                            ${q.prompt}
+                        </p>
+                        <p class="text-xs font-bold text-amber-800 mt-1">
+                            (Дыбысын есту үшін сары түймені бас)
+                        </p>
+                    </div>
+
+                    <!-- 2x2 Animal Options -->
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                        ${q.options.map((opt, idx) => `
+                            <button
+                                id="g2-opt-${idx}"
+                                onclick="handleGame2Answer(${idx})"
+                                class="btn-3d bg-white hover:bg-emerald-50 border-3 border-slate-200 rounded-2xl p-4 shadow-[0_5px_0_#CBD5E1] flex flex-col items-center justify-center gap-1.5 transition cursor-pointer"
+                            >
+                                <span class="text-4xl sm:text-5xl">${opt.emoji}</span>
+                                <span class="font-black text-lg sm:text-xl text-slate-800">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleGame2Answer(idx) {
+            if (state.isAnswering) return;
+            initAudio();
+
+            const game = GAME_DATA.game2;
+            const q = game.questions[state.questionIndex];
+            const chosen = q.options[idx];
+            const btn = document.getElementById(`g2-opt-${idx}`);
+
+            if (chosen.correct) {
+                state.isAnswering = true;
+                state.scores.game2++;
+                updateHeaderStars();
+                playCorrectSound();
+                triggerConfetti(true);
+
+                btn.classList.remove('bg-white', 'border-slate-200', 'shadow-[0_5px_0_#CBD5E1]');
+                btn.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white', 'shadow-[0_5px_0_#059669]');
+                btn.querySelector('span:last-child').classList.add('text-white');
+
+                showToast(`🎉 Дұрыс! Бұл — ${chosen.text} ${chosen.emoji}`, 'success');
+
+                setTimeout(() => {
+                    state.isAnswering = false;
+                    if (state.questionIndex + 1 < game.questions.length) {
+                        state.questionIndex++;
+                        render();
+                    } else {
+                        state.currentView = 'extra2';
+                        render();
+                    }
+                }, 1300);
+            } else {
+                playWrongSound();
+                btn.classList.remove('animate-shake');
+                void btn.offsetWidth;
+                btn.classList.add('animate-shake', 'bg-rose-100', 'border-rose-400');
+                showToast('❌ Ойланып көр! Тағы бір рет байқап көр.', 'error');
+            }
+        }
+
+        function renderExtra2() {
+            const extra = GAME_DATA.game2.extraTask;
+            return `
+                <div class="farm-card rounded-3xl p-6 text-center animate-pop">
+                    <div class="text-5xl mb-3 animate-float">🗣️🐄🐑🐎</div>
+                    <span class="inline-block bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1 rounded-full mb-2">
+                        2-ойын • Қосымша жұлдызша
+                    </span>
+                    <h2 class="text-2xl font-black text-slate-900 mb-3">${extra.title}</h2>
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-5">
+                        <p class="text-base sm:text-lg font-extrabold text-slate-800 mb-2">
+                            ${extra.instruction}
+                        </p>
+                        <p class="text-sm font-bold text-emerald-700 bg-white px-3 py-2 rounded-xl border border-emerald-200 inline-block">
+                            ${extra.example}
+                        </p>
+                    </div>
+
+                    <button onclick="completeExtra2()" class="btn-3d w-full bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-black text-lg py-4 px-6 rounded-2xl shadow-[0_5px_0_#047857]">
+                        ${extra.buttonText}
+                    </button>
+                </div>
+            `;
+        }
+
+        function completeExtra2() {
+            playCorrectSound();
+            triggerConfetti(true);
+            state.scores.extra2 = 1;
+            state.completed.game2 = true;
+            updateHeaderStars();
+            showToast('⭐ Керемет сөйлем! +1 жұлдызша!', 'success');
+
+            setTimeout(() => {
+                if (state.playAllMode) {
+                    startGame(3, true);
+                } else {
+                    state.currentView = 'victory';
+                    render();
+                }
+            }, 1100);
+        }
+
+        // ==========================================
+        // GAME 3: «Сөйлемді толықтыр»
+        // ==========================================
+        function renderGame3() {
+            const game = GAME_DATA.game3;
+            const q = game.questions[state.questionIndex];
+            const progressPct = ((state.questionIndex) / game.questions.length) * 100;
+
+            return `
+                <div class="farm-card rounded-3xl p-5 sm:p-6 animate-pop">
+                    <!-- Top Header -->
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-sky-100 text-sky-900 font-black text-xs px-3 py-1 rounded-full border border-sky-300">
+                            ${game.title}
+                        </span>
+                        <span class="font-black text-sm text-slate-600">
+                            ${state.questionIndex + 1} / ${game.questions.length}
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-4">
+                        <div class="h-full bg-sky-500 transition-all duration-300 rounded-full" style="width: ${progressPct}%"></div>
+                    </div>
+
+                    <!-- Rule -->
+                    <p class="text-center text-sm font-extrabold text-sky-900 mb-3">
+                        ✍️ ${game.rule}
+                    </p>
+
+                    <!-- Sentence Card with Blank Slot -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 mb-5 text-center">
+                        <div class="text-4xl mb-3">${q.emoji}</div>
+                        <div class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed flex flex-wrap items-center justify-center gap-2">
+                            <span>${q.before}</span>
+                            <span id="g3-blank-slot" class="inline-block min-w-[120px] px-4 py-1 rounded-xl border-b-4 border-dashed border-sky-500 bg-white text-sky-600 transition-all">
+                                ...
+                            </span>
+                            <span>${q.after}</span>
+                        </div>
+                    </div>
+
+                    <!-- 2x2 Word Chips -->
+                    <div class="grid grid-cols-2 gap-3">
+                        ${q.options.map((word, idx) => `
+                            <button
+                                id="g3-opt-${idx}"
+                                onclick="handleGame3Answer('${word}', ${idx})"
+                                class="btn-3d bg-white hover:bg-sky-50 border-3 border-slate-200 rounded-2xl py-3.5 px-3 shadow-[0_5px_0_#CBD5E1] font-black text-base sm:text-lg text-slate-800 transition cursor-pointer"
+                            >
+                                ${word}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleGame3Answer(word, idx) {
+            if (state.isAnswering) return;
+            initAudio();
+
+            const game = GAME_DATA.game3;
+            const q = game.questions[state.questionIndex];
+            const btn = document.getElementById(`g3-opt-${idx}`);
+            const blankSlot = document.getElementById('g3-blank-slot');
+
+            if (word === q.answer) {
+                state.isAnswering = true;
+                state.scores.game3++;
+                updateHeaderStars();
+                playCorrectSound();
+                triggerConfetti(true);
+
+                // Fill the blank visually
+                blankSlot.textContent = word;
+                blankSlot.classList.remove('border-dashed', 'border-sky-500', 'bg-white', 'text-sky-600');
+                blankSlot.classList.add('border-solid', 'border-emerald-600', 'bg-emerald-500', 'text-white', 'scale-105');
+
+                btn.classList.remove('bg-white', 'border-slate-200', 'shadow-[0_5px_0_#CBD5E1]');
+                btn.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white', 'shadow-[0_5px_0_#059669]');
+
+                showToast('⭐ Тамаша! Сөйлем дұрыс құралды!', 'success');
+
+                setTimeout(() => {
+                    state.isAnswering = false;
+                    if (state.questionIndex + 1 < game.questions.length) {
+                        state.questionIndex++;
+                        render();
+                    } else {
+                        state.currentView = 'extra3';
+                        render();
+                    }
+                }, 1350);
+            } else {
+                playWrongSound();
+                btn.classList.remove('animate-shake');
+                void btn.offsetWidth;
+                btn.classList.add('animate-shake', 'bg-rose-100', 'border-rose-400', 'text-rose-800');
+                showToast('❌ Бұл сөз мағынасына сай емес. Тағы көр!', 'error');
+            }
+        }
+
+        function renderExtra3() {
+            const extra = GAME_DATA.game3.extraTask;
+            return `
+                <div class="farm-card rounded-3xl p-6 text-center animate-pop">
+                    <div class="text-5xl mb-3 animate-float">🌾❤️🏡</div>
+                    <span class="inline-block bg-sky-100 text-sky-800 font-black text-xs px-3 py-1 rounded-full mb-2">
+                        3-ойын • Қосымша жұлдызша
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-3">${extra.title}</h2>
+                    <p class="text-sm sm:text-base font-extrabold text-slate-700 mb-4">
+                        ${extra.instruction}
+                    </p>
+
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-4 text-left">
+                        <label class="block font-black text-amber-950 text-base mb-2">
+                            «Мен ауылды жақсы көремін, өйткені...»
+                        </label>
+                        <input
+                            id="customSentenceInput"
+                            type="text"
+                            value="${state.customSentence}"
+                            placeholder="${extra.placeholder}"
+                            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 bg-white font-bold text-slate-800 focus:outline-none focus:border-emerald-500"
+                        />
+                    </div>
+
+                    <button onclick="completeExtra3()" class="btn-3d w-full bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-black text-lg py-4 px-6 rounded-2xl shadow-[0_5px_0_#0369A1]">
+                        ${extra.buttonText}
+                    </button>
+                </div>
+            `;
+        }
+
+        function completeExtra3() {
+            const input = document.getElementById('customSentenceInput');
+            if (input) {
+                state.customSentence = input.value.trim();
+            }
+            playCorrectSound();
+            triggerConfetti(true);
+            state.scores.extra3 = 1;
+            state.completed.game3 = true;
+            updateHeaderStars();
+            showToast('⭐ Жарайсың! +1 жұлдызша!', 'success');
+
+            setTimeout(() => {
+                state.currentView = 'victory';
+                render();
+            }, 950);
+        }
+
+        // ==========================================
+        // VICTORY / COMPLETION SCREEN
+        // ==========================================
+        function renderVictory() {
+            setTimeout(() => {
+                playFanfareSound();
+                triggerConfetti(false);
+            }, 150);
+
+            const total = getTotalStars();
+            const allDone = state.completed.game1 && state.completed.game2 && state.completed.game3;
+
+            return `
+                <div class="farm-card rounded-3xl p-6 text-center animate-pop">
+                    <div class="text-6xl mb-3 animate-float">🏆🌾🎉</div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-emerald-950 mb-2">
+                        Жарайсың!
+                    </h2>
+                    <p class="text-base sm:text-lg font-extrabold text-slate-700 mb-4">
+                        ${allDone
+                            ? 'Сен «Ауылда» тақырыбындағы барлық 3 ойынды өте жақсы меңгердің!'
+                            : 'Сен бұл ойынды сәтті аяқтадың! Қалған ойындарды да ойнап көр!'}
+                    </p>
+
+                    <!-- Score Badge -->
+                    <div class="bg-gradient-to-r from-amber-100 via-yellow-100 to-amber-100 border-2 border-amber-300 rounded-2xl p-4 mb-5">
+                        <div class="text-xs font-extrabold uppercase text-amber-800 mb-1">Жинаған жұлдызшаларың</div>
+                        <div class="text-4xl font-black text-amber-600 flex items-center justify-center gap-2">
+                            <span>⭐</span>
+                            <span>${total} / 18</span>
+                        </div>
+                        ${state.customSentence ? `
+                            <div class="mt-3 pt-3 border-t border-amber-300/70 text-sm font-bold text-emerald-900">
+                                ✍️ Сенің сөйлемің: <br>
+                                <span class="italic">«Мен ауылды жақсы көремін, өйткені ${state.customSentence}»</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="goHome()" class="btn-3d w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-black text-lg py-3.5 px-5 rounded-2xl shadow-[0_5px_0_#047857]">
+                            🏠 Ойындар мәзіріне оралу
+                        </button>
+
+                        <button onclick="startGame(1, true)" class="btn-3d w-full bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-black text-base py-3 px-5 rounded-2xl shadow-[0_4px_0_#FCD34D]">
+                            🔄 Барлығын қайта ойнау
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize on load
+        window.onload = function () {
+            render();
+        };
+    </script>
+</body>
+</html>

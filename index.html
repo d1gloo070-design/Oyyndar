@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3-сынып • ЖИ Ойындар</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+</script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(160deg,#8bd5ff,#e8ffd8,#fff0b5);display:flex;align-items:center;justify-content:center;padding:16px;color:#1e3a2f}
+  .card{background:#fff;border-radius:26px;padding:22px;max-width:460px;width:100%;box-shadow:0 10px 25px rgba(0,0,0,.1);border:3px solid #7cc653;text-align:center}
+  h1{margin:0 0 8px;font-size:26px;color:#1b5e20}
+  p{margin:0 0 18px;color:#4a6b5d;font-size:15px}
+  .list{display:grid;gap:12px}
+  a{display:flex;align-items:center;gap:12px;text-decoration:none;background:#f4fff0;border:2px solid #81c784;color:#1b4332;font-weight:bold;font-size:17px;padding:14px 16px;border-radius:16px;transition:transform .12s}
+  a:active{transform:scale(.97)}
+  a span:first-child{font-size:26px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎮 ЖИ ОЙЫНДАР</h1>
+    <p>3-сынып • Қазақ тілі — Тақырыпты таңдаңыз:</p>
+    <div class="list">
+      <a href="sayabakta.html"><span>🌳</span><span>2. Саябақта</span></a>
+      <a href="auylda.html"><span>🌾</span><span>3. Ауылда</span></a>
+      <a href="laq.html"><span>🐐</span><span>4. Лақ</span></a>
+      <a href="kobelekter.html"><span>🦋</span><span>5. Көбелектер әлемі</span></a>
+      <a href="qustar.html"><span>🐦</span><span>6. Құстар әлемі</span></a>
+    </div>
+  </div>
+</body>
+</html>

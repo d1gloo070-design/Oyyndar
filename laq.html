@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#38a169">
+<title>«Лақ» ойындары</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:#23422a;
+ background:linear-gradient(160deg,#9be2ff,#e8f9d4,#9ee07c);
+ overflow-x:hidden;
+}
+.leaves{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.leaf{
+ position:absolute;top:-50px;
+ font-size:25px;
+ animation:fall linear infinite;
+}
+@keyframes fall{
+ 0%{transform:translateY(-10vh) rotate(0deg)}
+ 100%{transform:translateY(115vh) rotate(600deg)}
+}
+.cloud{
+ position:fixed;font-size:55px;opacity:.7;
+ animation:cloud 35s linear infinite;
+ pointer-events:none;z-index:0
+}
+@keyframes cloud{
+ from{left:-100px}
+ to{left:110%}
+}
+.app{
+ position:relative;z-index:1;
+ max-width:650px;margin:auto;
+ padding:16px 14px 35px;
+}
+.top{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:15px;
+}
+.pill{
+ background:#f4fff0;padding:10px 14px;
+ border-radius:20px;font-weight:bold;
+ box-shadow:0 3px 0 #7ec46b;
+ color:#23572e;
+}
+button{
+ border:0;cursor:pointer;
+ font-weight:bold;font-size:17px;
+ border-radius:18px;padding:14px;
+ transition:transform .15s,filter .15s;
+ font-family:inherit;
+}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.55;cursor:default}
+.card{
+ background:#fcfff9;
+ border:4px solid #6ec259;
+ border-radius:25px;
+ padding:20px;
+ text-align:center;
+ box-shadow:0 7px 0 #489936;
+ margin-bottom:17px;
+}
+h1{font-size:32px;color:#276b33;margin:10px 0}
+h2{font-size:23px;margin:10px 0;white-space:pre-line}
+p{font-size:17px;line-height:1.5}
+.hero{font-size:75px;margin:10px}
+.subtitle{color:#4b7353;font-size:16px}
+.menu{
+ display:grid;gap:14px;
+}
+.game-btn{
+ color:white;min-height:82px;
+ text-align:left;display:flex;
+ align-items:center;gap:14px;
+ box-shadow:0 5px 0 rgba(0,0,0,.16);
+}
+.game-btn span:first-child{font-size:38px}
+.blue{background:#279cdb}
+.green{background:#52b336}
+.purple{background:#9553cf}
+.orange{background:#ee9232;color:#fff}
+.small-btn{
+ background:#e6f9dc;color:#275e32;
+ padding:11px 15px;font-size:15px;
+ box-shadow:0 3px 0 #8fd179;
+}
+.options{display:grid;gap:12px;margin-top:20px}
+.option{
+ background:#fff;border:3px solid #96d982;
+ color:#264a2e;min-height:58px;
+}
+.option:hover{filter:brightness(.96)}
+.option.correct{background:#c9f4b5;border-color:#3ea329;color:#1b4d11}
+.option.wrong{background:#ffd0c9;border-color:#df6657;color:#7a1f15}
+.feedback{
+ min-height:38px;font-size:19px;
+ font-weight:bold;margin:14px 0 4px;
+}
+.progress{
+ height:13px;background:#d2ecc8;
+ border-radius:20px;overflow:hidden;
+ margin:12px 0;
+}
+.bar{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#52b336,#f3c33e);
+ transition:width .3s;
+}
+.bottom{
+ display:flex;justify-content:space-between;
+ gap:10px;margin-top:15px;
+}
+.bottom button{flex:1}
+.hidden{display:none!important}
+.score{font-size:27px;color:#338a27;font-weight:bold}
+.footer{text-align:center;font-size:13px;color:#2f5c37;margin-top:25px;font-weight:bold}
+</style>
+</head>
+
+<body>
+<div class="leaves" id="leaves"></div>
+<div class="cloud" style="top:12%">☁️</div>
+<div class="cloud" style="top:38%;animation-delay:-17s">☁️</div>
+
+<div class="app">
+ <div class="top">
+  <div class="pill">🐐 «Лақ» ойындары</div>
+  <button class="small-btn" id="musicBtn" onclick="toggleMusic()">🎵 Музыка: ҚОСУЛЫ</button>
+ </div>
+
+ <section id="home">
+  <div class="card">
+   <div class="hero">🐐🌿🌼</div>
+   <h1>Қош келдің!</h1>
+   <h2>«Лақ» тақырыбына саяхат</h2>
+   <p>Дайынсың ба? Үш қызықты ойынды орындап, біліміңді сына!</p>
+   <div style="font-size:38px">🏡 🐑 🥛 🍀</div>
+  </div>
+  <div class="menu">
+   <button class="game-btn blue" onclick="startGame(0)">
+    <span>🐐</span><span>1. Лақ туралы дұрыс па, бұрыс па?</span>
+   </button>
+   <button class="game-btn green" onclick="startGame(1)">
+    <span>✏️</span><span>2. Сөйлемді аяқта</span>
+   </button>
+   <button class="game-btn purple" onclick="startGame(2)">
+    <span>💡</span><span>3. Жұмбақты шеш</span>
+   </button>
+  </div>
+  <div class="card" style="margin-top:18px">
+   <p>⭐ Әр дұрыс жауап үшін 1 жұлдыз жина!</p>
+   <p>🍀 Сәттілік тілейміз, жас дос!</p>
+  </div>
+ </section>
+
+ <section id="play" class="hidden">
+  <div class="top">
+   <button class="small-btn" onclick="goHome()">🏠 Басты бет</button>
+   <div class="pill" id="counter">1 / 6</div>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="card">
+   <div class="hero" id="picture">🐐</div>
+   <h2 id="question">Сұрақ</h2>
+   <p class="subtitle" id="instruction">Дұрыс жауапты таңда!</p>
+   <div class="options" id="options"></div>
+   <div class="feedback" id="feedback"></div>
+  </div>
+  <div class="bottom">
+   <button class="small-btn" onclick="restartGame()">🔄 Қайта бастау</button>
+   <button class="orange" id="nextBtn" onclick="nextQuestion()" disabled>Келесі ➜</button>
+  </div>
+ </section>
+
+ <section id="result" class="hidden">
+  <div class="card">
+   <div class="hero">🏆🎉🌟</div>
+   <h1>Жарайсың!</h1>
+   <h2>Ойынды аяқтадың!</h2>
+   <div class="score" id="finalScore">0 / 6</div>
+   <p id="resultText">Сен өте жақсы ойнадың!</p>
+   <div style="font-size:45px">🎈🐐🎈</div>
+  </div>
+  <button class="game-btn green" onclick="restartGame()">🔄 Қайта ойнау</button>
+  <button class="game-btn blue" style="margin-top:12px" onclick="goHome()">🏠 Басты бет</button>
+ </section>
+
+ <div class="footer">🌿 3-сынып | Қазақ тілі • «Лақ» тақырыбы ⭐</div>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+const games = [
+ {
+  title:"Лақ туралы дұрыс па, бұрыс па?",
+  instruction:"Сөйлем дұрыс болса «Иә», бұрыс болса «Жоқ» деп жауап бер!",
+  questions:[
+   ["🐐","Лақ – ешкінің төлі.","Иә"],
+   ["🌊","Лақ суда өмір сүреді.","Жоқ"],
+   ["🥛","Лақ сүт ішеді.","Иә"],
+   ["🐄","Лақтың анасы – сиыр.","Жоқ"],
+   ["🌿","Лақ секіріп ойнайды.","Иә"],
+   ["🐾","Лақтың төрт аяғы бар.","Иә"]
+  ]
+ },
+ {
+  title:"Сөйлемді аяқта",
+  instruction:"Сөйлемге сәйкес келетін сөзді таңда!",
+  questions:[
+   ["🐐","Ешкінің төлі – ...","лақ",["лақ","қозы","бұзау"]],
+   ["🏡","Лақтың анасы – ...","ешкі",["сиыр","ешкі","жылқы"]],
+   ["🌱","Лақ далада ... .","секіреді",["секіреді","ұшады","жүзеді"]],
+   ["🥛","Лақ ... сүт ішеді.","анасының",["өзеннің","анасының","шөптің"]],
+   ["🥰","Кішкентай лақ өте ... .","сүйкімді",["сүйкімді","суық","ащы"]]
+  ]
+ },
+ {
+  title:"Жұмбақты шеш",
+  instruction:"Жұмбақты оқып, дұрыс жауабын таңда!",
+  questions:[
+   ["🐐","Ешкінің төлі боламын,\nСекіргенді ұнатамын.\nМен кіммін?","лақ",["лақ","балық","қарға"]],
+   ["🥛","Сүт береді, жүн береді,\nБаласын жақсы көреді.\nБұл қандай жануар?","ешкі",["түлкі","ешкі","тасбақа"]],
+   ["🌿","Төрт аяғы бар, құйрығы қысқа.\nДалада жүреді,\nСекіргенді ұнатады.","лақ",["жылан","тауық","лақ"]],
+   ["🐕","Үйді күзетеді,\nАдамға көмектеседі.","ит",["ит","қоян","көбелек"]]
+  ]
+ }
+];
+
+let gameIndex=0;
+let questionIndex=0;
+let score=0;
+let answered=false;
+let musicOn=true;
+let audio=null;
+let melodyTimer=null;
+let melodyStep=0;
+
+function createLeaves(){
+ const box=document.getElementById("leaves");
+ const symbols=["🌿","🌼","🍀","🦋"];
+ for(let i=0;i<18;i++){
+  const leaf=document.createElement("div");
+  leaf.className="leaf";
+  leaf.textContent=symbols[i%symbols.length];
+  leaf.style.left=Math.random()*100+"%";
+  leaf.style.animationDuration=(7+Math.random()*9)+"s";
+  leaf.style.animationDelay=(-Math.random()*15)+"s";
+  box.appendChild(leaf);
+ }
+}
+createLeaves();
+
+function initAudio(){
+ if(!audio){
+  audio=new (window.AudioContext||window.webkitAudioContext)();
+ }
+ if(audio.state==="suspended")audio.resume();
+}
+
+function tone(freq,duration=.16,type="sine",volume=.045){
+ if(!audio||!musicOn)return;
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+ osc.type=type;
+ osc.frequency.value=freq;
+ gain.gain.setValueAtTime(volume,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+ osc.connect(gain);
+ gain.connect(audio.destination);
+ osc.start();
+ osc.stop(audio.currentTime+duration);
+}
+
+function playMelody(){
+ if(!musicOn)return;
+ initAudio();
+ const notes=[440,523,659,523,587,698,880,698,659,587,523,440];
+ tone(notes[melodyStep%notes.length],.24,"sine",.025);
+ melodyStep++;
+}
+
+function startMusic(){
+ if(!musicOn)return;
+ initAudio();
+ if(melodyTimer)return;
+ playMelody();
+ melodyTimer=setInterval(playMelody,450);
+}
+
+function stopMusic(){
+ if(melodyTimer){
+  clearInterval(melodyTimer);
+  melodyTimer=null;
+ }
+}
+
+function toggleMusic(){
+ musicOn=!musicOn;
+ document.getElementById("musicBtn").textContent=
+ musicOn?"🎵 Музыка: ҚОСУЛЫ":"🔇 Музыка: ӨШІРУЛІ";
+ if(musicOn)startMusic();
+ else stopMusic();
+}
+
+function soundCorrect(){
+ if(!musicOn)return;
+ initAudio();
+ tone(587,.14,"triangle",.06);
+ setTimeout(()=>tone(880,.22,"triangle",.06),120);
+}
+function soundWrong(){
+ if(!musicOn)return;
+ initAudio();
+ tone(220,.28,"sawtooth",.045);
+}
+
+function show(section){
+ ["home","play","result"].forEach(id=>
+ document.getElementById(id).classList.toggle("hidden",id!==section));
+}
+
+function startGame(index){
+ initAudio();
+ startMusic();
+ gameIndex=index;
+ questionIndex=0;
+ score=0;
+ show("play");
+ renderQuestion();
+}
+
+function restartGame(){
+ startGame(gameIndex);
+}
+
+function goHome(){
+ show("home");
+}
+
+function renderQuestion(){
+ const game=games[gameIndex];
+ const q=game.questions[questionIndex];
+ answered=false;
+
+ document.getElementById("counter").textContent=
+ (questionIndex+1)+" / "+game.questions.length;
+ document.getElementById("bar").style.width=
+ (questionIndex/game.questions.length*100)+"%";
+ document.getElementById("picture").textContent=q[0];
+ document.getElementById("question").textContent=q[1];
+ document.getElementById("instruction").textContent=game.instruction;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextBtn").disabled=true;
+ document.getElementById("nextBtn").textContent=
+ questionIndex===game.questions.length-1?"Нәтиже ➜":"Келесі ➜";
+
+ const options=document.getElementById("options");
+ options.innerHTML="";
+
+ let answers;
+ if(gameIndex===0){
+  answers=["Иә","Жоқ"];
+ }else{
+  answers=q[3];
+ }
+
+ answers.forEach(answer=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=answer;
+  btn.onclick=()=>checkAnswer(answer,btn);
+  options.appendChild(btn);
+ });
+}
+
+function checkAnswer(answer,button){
+ if(answered)return;
+ answered=true;
+
+ const q=games[gameIndex].questions[questionIndex];
+ const correct=q[2];
+
+ const buttons=document.querySelectorAll(".option");
+ buttons.forEach(btn=>{
+  btn.disabled=true;
+  if(btn.textContent===correct)btn.classList.add("correct");
+ });
+
+ const feedback=document.getElementById("feedback");
+
+ if(answer===correct){
+  score++;
+  feedback.textContent="🌟 Дұрыс! Жарайсың!";
+  feedback.style.color="#299b38";
+  soundCorrect();
+ }else{
+  button.classList.add("wrong");
+  feedback.textContent="😊 Дұрыс жауап: "+correct;
+  feedback.style.color="#d45a39";
+  soundWrong();
+ }
+
+ document.getElementById("bar").style.width=
+ ((questionIndex+1)/games[gameIndex].questions.length*100)+"%";
+ document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+ if(!answered)return;
+ questionIndex++;
+ if(questionIndex<games[gameIndex].questions.length){
+  renderQuestion();
+ }else{
+  finishGame();
+ }
+}
+
+function finishGame(){
+ show("result");
+ const total=games[gameIndex].questions.length;
+ document.getElementById("finalScore").textContent=
+ score+" / "+total+" ⭐";
+
+ let message;
+ if(score===total)message="Тамаша! Барлық сұраққа дұрыс жауап бердің!";
+ else if(score>=total/2)message="Жақсы нәтиже! Сенің қолыңнан келеді!";
+ else message="Жарайсың! Тағы да ойнап, біліміңді жетілдір!";
+ document.getElementById("resultText").textContent=message;
+ if(score===total){
+  soundCorrect();
+  setTimeout(()=>tone(1046,.35,"triangle",.06),250);
+ }
+}
+</script>
+</body>
+</html>

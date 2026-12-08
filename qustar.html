@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Құстар әлемі</title>
+<style>
+  :root {
+    --ink: #173b4a;
+    --yellow: #fff0a8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    background: linear-gradient(160deg, #c9f3ff, #e8ffd8 55%, #fff5c9);
+    overflow-x: hidden;
+  }
+  .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .cloud { position: absolute; font-size: 3rem; opacity: .55; animation: drift 24s linear infinite; }
+  .cloud:nth-child(1) { top: 9%; left: -10%; }
+  .cloud:nth-child(2) { top: 28%; left: -30%; animation-delay: -12s; }
+  .bird { position: absolute; top: 16%; left: -5%; font-size: 2rem; animation: fly 18s linear infinite; }
+  @keyframes drift { to { transform: translateX(140vw); } }
+  /* scaleX(-1): құс ұшу бағытына қарап тұрады */
+  @keyframes fly {
+    0% { transform: translate(-5vw, 0) scaleX(-1) rotate(-5deg); }
+    50% { transform: translate(55vw, -25px) scaleX(-1) rotate(5deg); }
+    100% { transform: translate(110vw, 0) scaleX(-1) rotate(-5deg); }
+  }
+  .wrap { position: relative; z-index: 1; max-width: 850px; margin: auto; padding: 22px; }
+  header, main {
+    background: rgba(255,255,255,.88); border: 3px solid white;
+    border-radius: 28px; box-shadow: 0 12px 30px #39728c22;
+  }
+  header { text-align: center; padding: 22px; margin: 10px 0 16px; animation: pop .7s ease-out; }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  h1 { margin: 0 0 6px; font-size: clamp(2rem, 7vw, 3.4rem); }
+  header p { margin: 6px 0 14px; }
+  main { padding: clamp(18px, 4vw, 32px); min-height: 390px; }
+  .topline { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { background: var(--yellow); border-radius: 999px; padding: 8px 14px; font-weight: bold; }
+  .progress { height: 12px; border-radius: 20px; background: #e5eff0; margin: 14px 0 22px; overflow: hidden; }
+  .bar { height: 100%; width: 0; background: linear-gradient(90deg, #56c6a4, #8bdc65); transition: width .4s; }
+  h2 { margin-top: 4px; }
+  .prompt { background: #f1fbff; border-radius: 18px; padding: 18px; font-size: 1.2rem; line-height: 1.5; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-top: 18px; }
+  button, input, select {
+    font: inherit; color: var(--ink); border: 2px solid #d5e9e8;
+    border-radius: 15px; padding: 12px 15px;
+  }
+  button { cursor: pointer; background: white; transition: transform .15s, box-shadow .15s; }
+  button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 12px #315c6d22; }
+  button:disabled { cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #4cae9d; }
+  .primary { background: #b9efd4; border-color: #8fdbb5; font-weight: bold; }
+  .soft { background: #fff4c7; }
+  .choices button.right { background: #c8f2d5; border-color: #17804b; font-weight: bold; }
+  .choices button.wrong { background: #ffe0e0; border-color: #b44848; }
+  .answer { min-height: 28px; margin-top: 16px; font-weight: bold; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .sentence { font-size: 1.25rem; line-height: 2.3; }
+  .sentence select { border-color: #b8dfe3; border-radius: 10px; padding: 5px; background: white; }
+  .question { background: #f7fff0; padding: 14px; border-radius: 16px; }
+  .question input { width: 100%; margin-top: 8px; background: white; }
+  footer { text-align: center; padding: 14px; font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .sky { display: none; }
+  }
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <span class="cloud">☁️</span><span class="cloud">☁️</span><span class="bird">🐦</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>🐦 Құстар әлемі</h1>
+    <p>Ойнап жүріп, құстарды танып, білімімізді шыңдайық!</p>
+    <button id="musicBtn" class="soft" type="button">🎵 Әуенді қосу</button>
+  </header>
+
+  <main>
+    <div class="topline">
+      <span id="stageBadge" class="badge">1-ойын · Құсты таны</span>
+      <span class="badge">⭐ Ұпай: <span id="score">0</span></span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Ойын барысы" aria-valuemin="0" aria-valuemax="100" id="progress"><div class="bar" id="bar"></div></div>
+
+    <section id="game"></section>
+    <div class="answer" id="feedback" aria-live="polite"></div>
+    <div class="controls" id="controls"></div>
+  </main>
+  <footer>🌿 Құстарға қамқор болайық!</footer>
+</div>
+
+<script>
+const stages = [
+  {
+    title: "1-ойын · Құсты таны",
+    intro: "Сипаттаманы оқып, құстың атын таңда.",
+    items: [
+      { clue: "Кішкентай, сұр түсті, шиқылдап жүреді.", answer: "Торғай", options: ["Торғай", "Аққу", "Үкі"] },
+      { clue: "Ұзын мойны бар, суда жүзеді.", answer: "Аққу", options: ["Қарға", "Аққу", "Тауық"] },
+      { clue: "Көктемде жылы жақтан ұшып келеді, ұясын үйдің шатыр астына салады.", answer: "Қарлығаш", options: ["Қарлығаш", "Қаз", "Тотықұс"] },
+      { clue: "Қараңғыда жақсы көреді, көздері үлкен.", answer: "Үкі", options: ["Торғай", "Көкек", "Үкі"] },
+      { clue: "Әдемі, түрлі түсті, адам сөзін қайталай алады.", answer: "Тотықұс", options: ["Аққу", "Тотықұс", "Қарға"] }
+    ]
+  },
+  {
+    title: "2-ойын · Қай құстың дауысы?",
+    intro: "Дыбысты тыңда немесе оқы да, құстың атын таңда.",
+    items: [
+      { sound: "Шиқ-шиқ", answer: "Торғай", options: ["Торғай", "Қаз", "Үкі"] },
+      { sound: "Ку-ку", answer: "Көкек", options: ["Тауық", "Көкек", "Қарға"] },
+      { sound: "Қарқ-қарқ", answer: "Қарға", options: ["Аққу", "Қарға", "Торғай"] },
+      { sound: "Қаңқ-қаңқ", answer: "Қаз", options: ["Қаз", "Көкек", "Тотықұс"] },
+      { sound: "Қыт-қыт", answer: "Тауық", options: ["Үкі", "Тауық", "Қарлығаш"] }
+    ]
+  }
+];
+
+const sentences = [
+  { before: "Құстардың", after: "бар.", answer: "қанаты", options: ["қанаты", "желбезегі", "мүйізі"] },
+  { before: "Құстар", after: "ұшады.", answer: "аспанда", options: ["суда", "аспанда", "ұяда"] },
+  { before: "Құстар", after: "салады.", answer: "ұя", options: ["жем", "ұя", "қанат"] },
+  { before: "Қарлығаш", after: "ұшып келеді.", answer: "көктемде", options: ["қыста", "көктемде", "күзде"] },
+  { before: "Қыста құстарға", after: "беру керек.", answer: "жем", options: ["мұз", "жем", "тас"] },
+  { before: "Құстың баласы", after: "деп аталады.", answer: "балапан", options: ["балапан", "жұмыртқа", "ұя"] }
+];
+
+const questions = [
+  "Қандай құстарды білесің?",
+  "Құстар немен қоректенеді?",
+  "Құстар қайда ұя салады?",
+  "Қыста құстарға қалай көмектесеміз?"
+];
+
+const REFLECTION = 3;
+const total = stages[0].items.length + stages[1].items.length + sentences.length + questions.length;
+
+let stage = 0, index = 0, score = 0, done = 0, locked = false;
+const game = document.getElementById("game");
+const feedback = document.getElementById("feedback");
+const controls = document.getElementById("controls");
+
+function showMessage(text, good) {
+  feedback.textContent = text;
+  feedback.style.color = good ? "#17804b" : "#b44848";
+}
+
+function updateTop() {
+  const percent = Math.round(done / total * 100);
+  document.getElementById("bar").style.width = percent + "%";
+  document.getElementById("progress").setAttribute("aria-valuenow", percent);
+  document.getElementById("score").textContent = score;
+  document.getElementById("stageBadge").textContent =
+    stage < 2 ? stages[stage].title : stage === 2 ? "3-ойын · Сөйлемді толықтыр" : "Сабақтың қорытындысы";
+}
+
+function clearScreen() {
+  locked = false;
+  feedback.textContent = "";
+  controls.innerHTML = "";
+}
+
+function addButton(text, className, onClick) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = className;
+  btn.textContent = text;
+  btn.onclick = onClick;
+  controls.appendChild(btn);
+  return btn;
+}
+
+function renderChoiceStage() {
+  clearScreen();
+  const item = stages[stage].items[index];
+  game.innerHTML = `<h2>${stages[stage].title}</h2>
+    <p>${stages[stage].intro}</p>
+    <div class="prompt">${stage === 0 ? "🔎 " + item.clue : `🔊 <strong>${item.sound}</strong>`}</div>
+    <div class="choices">${item.options.map(x => `<button type="button">${x}</button>`).join("")}</div>
+    ${stage === 1 ? '<button type="button" id="sayBtn" class="soft" style="margin-top:12px">🔈 Дыбысты тыңдау</button>' : ""}`;
+  const buttons = game.querySelectorAll(".choices button");
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (locked) return;
+      if (btn.textContent !== item.answer) btn.classList.add("wrong");
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === item.answer) b.classList.add("right");
+      });
+      checkAnswer(btn.textContent, item.answer);
+    });
+  });
+  const sayBtn = document.getElementById("sayBtn");
+  if (sayBtn) sayBtn.onclick = () => speak(item.sound);
+  updateTop();
+}
+
+function renderSentence() {
+  clearScreen();
+  const item = sentences[index];
+  const options = item.options.map(x => `<option value="${x}">${x}</option>`).join("");
+  game.innerHTML = `<h2>3-ойын · Сөйлемді толықтыр</h2>
+    <p>Сөйлемдегі бос орынға қажетті сөзді таңда.</p>
+    <div class="prompt sentence">${item.before}
+      <select id="blank" aria-label="Бос орынға сөз таңда"><option value="">— таңда —</option>${options}</select>
+      ${item.after}</div>`;
+  const check = addButton("Тексеру", "primary", () => {
+    const select = document.getElementById("blank");
+    if (!select.value) {
+      showMessage("Алдымен сөзді таңда! 😊", false);
+      return;
+    }
+    select.disabled = true;
+    check.disabled = true;
+    checkAnswer(select.value, item.answer);
+  });
+  updateTop();
+}
+
+function checkAnswer(choice, correct) {
+  if (locked) return;
+  locked = true;
+  done++;
+  if (choice === correct) {
+    score++;
+    showMessage("Дұрыс! Жарайсың! 🌟", true);
+  } else {
+    showMessage(`Дұрыс жауап: ${correct}. Келесіде тағы байқап көр!`, false);
+  }
+  updateTop();
+  setTimeout(next, 2000);
+}
+
+function next() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  index++;
+  const length = stage < 2 ? stages[stage].items.length : stage === 2 ? sentences.length : questions.length;
+  if (index >= length) {
+    if (stage === REFLECTION) { showFinish(); return; }
+    stage++;
+    index = 0;
+  }
+  render();
+}
+
+function renderReflection() {
+  clearScreen();
+  const question = questions[index];
+  game.innerHTML = `<h2>Сабақтың қорытындысы</h2>
+    <p>Сұраққа дауыстап жауап бер немесе жауабыңды жаз.</p>
+    <div class="question"><strong>${question}</strong>
+    <input id="reflection" type="text" placeholder="Жауабыңды жаз..." aria-label="${question}" autocomplete="off"></div>`;
+  const input = document.getElementById("reflection");
+
+  function accept() {
+    if (locked) return;
+    locked = true;
+    score++;
+    done++;
+    next();
+  }
+  function sendWritten() {
+    if (!input.value.trim()) {
+      showMessage("Жауабыңды жазып көр немесе дауыстап айт! 😊", false);
+      return;
+    }
+    accept();
+  }
+
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.repeat) sendWritten();
+  });
+  addButton(index === questions.length - 1 ? "Қорытындылау" : "Келесі сұрақ", "primary", sendWritten);
+  addButton("🗣️ Дауыстап айттым", "soft", accept);
+  updateTop();
+}
+
+function showFinish() {
+  clearScreen();
+  updateTop();
+  document.getElementById("stageBadge").textContent = "Ойын аяқталды";
+  game.innerHTML = `<h2>🎉 Жарайсың!</h2>
+    <div class="prompt">Сен құстар туралы ойындарды аяқтадың!<br>
+    Жинаған ұпайың: <strong>${score} / ${total}</strong>.<br><br>
+    Құстарға жем беріп, ұяларын қорғауды ұмытпа!</div>`;
+  showMessage("Сен білімді құс зерттеушісі атандың! 🐦", true);
+  addButton("Қайта ойнау", "primary", () => {
+    stage = 0; index = 0; score = 0; done = 0;
+    render();
+  });
+}
+
+function render() {
+  if (stage < 2) renderChoiceStage();
+  else if (stage === 2) renderSentence();
+  else renderReflection();
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    showMessage("Бұл браузерде дыбыстау мүмкіндігі жоқ. Дыбысты өзің оқып көр!", false);
+    return;
+  }
+  const voices = speechSynthesis.getVoices();
+  const kazakh = voices.find(v => v.lang.toLowerCase().startsWith("kk"));
+  if (voices.length && !kazakh) {
+    showMessage("Бұл құрылғыда қазақша дауыс жоқ. Дыбысты өзің оқып көр!", false);
+    return;
+  }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "kk-KZ";
+  if (kazakh) utterance.voice = kazakh;
+  utterance.rate = 0.8;
+  speechSynthesis.speak(utterance);
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+let audioCtx, musicTimer, musicOn = false, noteIndex = 0;
+const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 783.99, 698.46];
+
+function playNote() {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = notes[noteIndex++ % notes.length];
+  gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.48);
+}
+
+function toggleMusic() {
+  const button = document.getElementById("musicBtn");
+  if (musicOn) {
+    clearInterval(musicTimer);
+    audioCtx.suspend();
+    musicOn = false;
+    button.textContent = "🎵 Әуенді қосу";
+    return;
+  }
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    showMessage("Бұл браузерде әуен ойнатылмайды.", false);
+    return;
+  }
+  audioCtx = audioCtx || new AudioContextClass();
+  audioCtx.resume();
+  playNote();
+  musicTimer = setInterval(playNote, 520);
+  musicOn = true;
+  button.textContent = "🔇 Әуенді өшіру";
+}
+document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+render();
+</script>
+</body>
+</html>
