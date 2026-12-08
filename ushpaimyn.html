@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Мен неге ұшпаймын? — Интерактивті ойындар</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+
+  :root {
+    --sky-top: #cbeeff;
+    --sky-bottom: #f3fbff;
+    --card-bg: #ffffff;
+    --primary: #0ea5e9;
+    --primary-dark: #0284c7;
+    --accent: #f59e0b;
+    --success: #22c55e;
+    --success-bg: #dcfce7;
+    --danger: #ef4444;
+    --danger-bg: #fee2e2;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+    min-height: 100vh;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .top-bar {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #e0f2fe;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .sound-btn {
+    background: #f1f5f9;
+    border: none;
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .score-badge {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 2px 6px rgba(34, 197, 94, 0.3);
+  }
+
+  .home-btn {
+    background: #fef3c7;
+    border: none;
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 500px;
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(14, 165, 233, 0.12);
+    border: 2px solid #e0f2fe;
+    margin-bottom: 16px;
+  }
+
+  .emoji-banner {
+    background: #f0f9ff;
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+    font-size: 32px;
+    letter-spacing: 6px;
+    margin-bottom: 14px;
+    border: 1px solid #bae6fd;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #e0f2fe;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 900;
+    margin: 4px 0 10px;
+    color: #0369a1;
+  }
+
+  p.subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin: 0 0 18px;
+  }
+
+  .menu-item {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    width: 100%;
+  }
+
+  .menu-item:active {
+    transform: scale(0.98);
+    border-color: var(--primary);
+    background: #f0f9ff;
+  }
+
+  .menu-item.done {
+    border-color: var(--success);
+    background: #f0fdf4;
+  }
+
+  .menu-icon {
+    font-size: 28px;
+    width: 48px;
+    height: 48px;
+    background: white;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    flex-shrink: 0;
+  }
+
+  .menu-info {
+    flex: 1;
+  }
+
+  .menu-title {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--text-main);
+    margin-bottom: 2px;
+  }
+
+  .menu-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .progress-wrap {
+    background: #e2e8f0;
+    height: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #0284c7);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .question-counter {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+  }
+
+  .animal-display {
+    text-align: center;
+    padding: 18px 10px;
+    background: #f0f9ff;
+    border-radius: 20px;
+    margin: 10px 0 18px;
+    border: 2px dashed #bae6fd;
+  }
+
+  .animal-emoji {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .animal-name {
+    font-size: 26px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+
+  .sentence-box {
+    font-size: 21px;
+    font-weight: 800;
+    text-align: center;
+    background: #fffbeb;
+    border: 2px solid #fde68a;
+    border-radius: 18px;
+    padding: 20px 14px;
+    margin: 12px 0 18px;
+    line-height: 1.5;
+  }
+
+  .blank-slot {
+    display: inline-block;
+    min-width: 90px;
+    border-bottom: 3px solid var(--accent);
+    color: var(--primary-dark);
+    padding: 0 6px;
+  }
+
+  .riddle-box {
+    font-size: 19px;
+    font-weight: 800;
+    text-align: center;
+    background: #f5f3ff;
+    border: 2px solid #ddd6fe;
+    border-radius: 18px;
+    padding: 20px 14px;
+    margin: 12px 0 18px;
+    line-height: 1.6;
+    color: #3b0764;
+  }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 15px 12px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .opt-btn:active {
+    transform: scale(0.97);
+  }
+
+  .opt-btn.correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: #14532d;
+  }
+
+  .opt-btn.wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: #7f1d1d;
+  }
+
+  .feedback-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    display: none;
+    text-align: center;
+  }
+
+  .feedback-box.show {
+    display: block;
+  }
+
+  .feedback-box.ok {
+    background: var(--success-bg);
+    color: #166534;
+  }
+
+  .feedback-box.err {
+    background: var(--danger-bg);
+    color: #991b1b;
+  }
+
+  .next-btn {
+    margin-top: 14px;
+    width: 100%;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 15px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    display: none;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  }
+
+  .next-btn.show {
+    display: block;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .result-box {
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .result-stars {
+    font-size: 46px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊 Дыбыс қосулы</button>
+  <div class="score-badge">Ұпай: <span id="totalScore">0</span> / 18 ⭐</div>
+  <button class="home-btn" onclick="goHome()" title="Басты мәзір">🏠</button>
+</div>
+
+<div class="container">
+  <!-- HOME SCREEN -->
+  <div id="homeScreen" class="card">
+    <div class="emoji-banner">🕊️ 🐣 🦋 🦅 🐦</div>
+    <div style="text-align:center;">
+      <span class="tag">Оқушыларға арналған интерактивті ойындар</span>
+      <h1>🕊️ МЕН НЕГЕ ҰШПАЙМЫН? 🐣</h1>
+      <p class="subtitle">Сәлем, жас дос! Құстар мен жануарлар әлеміне саяхат жасап, 3 қызықты ойыннан (18 тапсырма) өт те, біліміңді тексер!</p>
+    </div>
+
+    <button class="menu-item" id="menuBtn1" onclick="startGame(1)">
+      <div class="menu-icon">🕊️</div>
+      <div class="menu-info">
+        <div class="menu-title">1-ойын. «Ұшады ма, ұшпайды ма?»</div>
+        <div class="menu-meta" id="meta1">8 тапсырма • Ойналмаған</div>
+      </div>
+    </button>
+
+    <button class="menu-item" id="menuBtn2" onclick="startGame(2)">
+      <div class="menu-icon">✍️</div>
+      <div class="menu-info">
+        <div class="menu-title">2-ойын. «Сөйлемді толықтыр»</div>
+        <div class="menu-meta" id="meta2">6 тапсырма • Ойналмаған</div>
+      </div>
+    </button>
+
+    <button class="menu-item" id="menuBtn3" onclick="startGame(3)">
+      <div class="menu-icon">🧩</div>
+      <div class="menu-info">
+        <div class="menu-title">3-ойын. «Жұмбақты тап»</div>
+        <div class="menu-meta" id="meta3">4 тапсырма • Ойналмаған</div>
+      </div>
+    </button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="question-counter" id="qCounter">1 / 8 тапсырма</div>
+    <div id="gameContent"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Келесі тапсырма ➡️</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen" class="card hidden">
+    <div class="result-box">
+      <div class="result-stars" id="resStars">🌟🌟🌟</div>
+      <h1 id="resTitle">Жарайсың!</h1>
+      <p class="subtitle" id="resText">Сен бұл ойынды сәтті аяқтадың!</p>
+      <button class="next-btn show" onclick="goHome()">Басты мәзірге оралу 🏠</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let soundOn = true;
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type, duration) {
+    if (!soundOn) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playCorrect() {
+    playTone(523.25, 'sine', 0.12);
+    setTimeout(() => playTone(659.25, 'sine', 0.18), 110);
+  }
+
+  function playWrong() {
+    playTone(220, 'triangle', 0.25);
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('soundToggle').textContent = soundOn ? '🔊 Дыбыс қосулы' : '🔇 Дыбыс өшірулі';
+  }
+
+  const game1Data = [
+    { name: 'Көгершін', emoji: '🕊️', answer: 'Ұшады', note: 'Дұрыс! Көгершін аспанда еркін ұшады.' },
+    { name: 'Мысық', emoji: '🐈', answer: 'Ұшпайды', note: 'Дұрыс! Мысық — үй жануары, ол ұшпайды.' },
+    { name: 'Көбелек', emoji: '🦋', answer: 'Ұшады', note: 'Дұрыс! Көбелек гүлден гүлге ұшып қонады.' },
+    { name: 'Ит', emoji: '🐕', answer: 'Ұшпайды', note: 'Дұрыс! Ит жерде жүгіреді, ұшпайды.' },
+    { name: 'Бүркіт', emoji: '🦅', answer: 'Ұшады', note: 'Дұрыс! Бүркіт биік аспанда самғайды.' },
+    { name: 'Тауық', emoji: '🐔', answer: 'Ұшады', note: 'Дұрыс! Тауық қысқа қашықтыққа ұша алады.' },
+    { name: 'Піл', emoji: '🐘', answer: 'Ұшпайды', note: 'Дұрыс! Піл — өте үлкен жануар, ол ұшпайды.' },
+    { name: 'Торғай', emoji: '🐦', answer: 'Ұшады', note: 'Дұрыс! Торғай тез ұшатын кішкентай құс.' }
+  ];
+
+  const game2Data = [
+    {
+      before: 'Құстардың ',
+      after: ' бар.',
+      answer: 'қанаты',
+      options: ['қанаты', 'мүйізі', 'жүні'],
+      note: 'Дұрыс! «Құстардың қанаты бар.»'
+    },
+    {
+      before: 'Балапан ',
+      after: ' өмір сүреді.',
+      answer: 'ұяда',
+      options: ['суда', 'ұяда', 'үңгірде'],
+      note: 'Дұрыс! «Балапан ұяда өмір сүреді.»'
+    },
+    {
+      before: 'Көбелек ',
+      after: ' ұшады.',
+      answer: 'гүлдердің үстінде',
+      options: ['судың астында', 'гүлдердің үстінде', 'жердің астында'],
+      note: 'Дұрыс! «Көбелек гүлдердің үстінде ұшады.»'
+    },
+    {
+      before: 'Құстар ',
+      after: ' ұшады.',
+      answer: 'аспанда',
+      options: ['аспанда', 'көлде', 'орманда'],
+      note: 'Дұрыс! «Құстар аспанда ұшады.»'
+    },
+    {
+      before: 'Балапанның анасы – ',
+      after: '.',
+      answer: 'құс',
+      options: ['балық', 'құс', 'көбелек'],
+      note: 'Дұрыс! «Балапанның анасы – құс.»'
+    },
+    {
+      before: 'Құстардың ',
+      after: ' бар.',
+      answer: 'тұмсығы',
+      options: ['тұмсығы', 'тұяғы', 'құйрығы'],
+      note: 'Дұрыс! «Құстардың тұмсығы бар.»'
+    }
+  ];
+
+  const game3Data = [
+    {
+      riddle: 'Қанаты бар талмайды,<br>Аспанда еркін самғайды.',
+      answer: '🕊️ Құс',
+      options: ['🕊️ Құс', '🐕 Ит', '🐘 Піл']
+    },
+    {
+      riddle: 'Гүлден гүлге қонады,<br>Әдемі қанат қағады.',
+      answer: '🦋 Көбелек',
+      options: ['🐔 Тауық', '🦋 Көбелек', '🐈 Мысық']
+    },
+    {
+      riddle: 'Жұмыртқадан жаралған,<br>Сары мамыққа оранған.',
+      answer: '🐣 Балапан',
+      options: ['🦅 Бүркіт', '🐣 Балапан', '🕊️ Көгершін']
+    },
+    {
+      riddle: 'Таңертең ерте оянып,<br>Әсем әнге салады.',
+      answer: '🐦 Торғай',
+      options: ['🐦 Торғай', '🐘 Піл', '🐕 Ит']
+    }
+  ];
+
+  let scores = { 1: 0, 2: 0, 3: 0 };
+  let completed = { 1: false, 2: false, 3: false };
+  let currentGame = 1;
+  let currentIndex = 0;
+  let currentGameScore = 0;
+  let answered = false;
+
+  function updateTotalScore() {
+    const total = scores[1] + scores[2] + scores[3];
+    document.getElementById('totalScore').textContent = total;
+  }
+
+  function goHome() {
+    document.getElementById('homeScreen').classList.remove('hidden');
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.add('hidden');
+    updateTotalScore();
+  }
+
+  function startGame(num) {
+    currentGame = num;
+    currentIndex = 0;
+    currentGameScore = 0;
+    document.getElementById('homeScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+    renderQuestion();
+  }
+
+  function getQuestions() {
+    if (currentGame === 1) return game1Data;
+    if (currentGame === 2) return game2Data;
+    return game3Data;
+  }
+
+  function renderQuestion() {
+    answered = false;
+    const list = getQuestions();
+    const q = list[currentIndex];
+    const total = list.length;
+
+    document.getElementById('qCounter').textContent = `${currentIndex + 1} / ${total} тапсырма`;
+    document.getElementById('progressBar').style.width = `${(currentIndex / total) * 100}%`;
+
+    const fb = document.getElementById('feedbackBox');
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.classList.remove('show');
+    nextBtn.textContent = (currentIndex === total - 1) ? 'Нәтижені көру 🏆' : 'Келесі тапсырма ➡️';
+
+    const content = document.getElementById('gameContent');
+
+    if (currentGame === 1) {
+      content.innerHTML = `
+        <div class="animal-display">
+          <span class="animal-emoji">${q.emoji}</span>
+          <div class="animal-name">${q.name}</div>
+        </div>
+        <div class="btn-grid">
+          <button class="opt-btn" onclick="checkGame1(this, 'Ұшады')">🪽 Ұшады</button>
+          <button class="opt-btn" onclick="checkGame1(this, 'Ұшпайды')">🐾 Ұшпайды</button>
+        </div>
+      `;
+    } else if (currentGame === 2) {
+      content.innerHTML = `
+        <div class="sentence-box">
+          ${q.before}<span class="blank-slot" id="blankSlot">...</span>${q.after}
+        </div>
+        <div class="btn-list">
+          ${q.options.map(opt => `<button class="opt-btn" onclick="checkGame2(this, '${opt}')">${opt}</button>`).join('')}
+        </div>
+      `;
+    } else if (currentGame === 3) {
+      content.innerHTML = `
+        <div class="riddle-box">${q.riddle}</div>
+        <div class="btn-list">
+          ${q.options.map(opt => `<button class="opt-btn" onclick="checkGame3(this, '${opt}')">${opt}</button>`).join('')}
+        </div>
+      `;
+    }
+  }
+
+  function showFeedback(isCorrect, text) {
+    const fb = document.getElementById('feedbackBox');
+    fb.textContent = text;
+    fb.className = 'feedback-box show ' + (isCorrect ? 'ok' : 'err');
+    document.getElementById('nextBtn').classList.add('show');
+  }
+
+  function checkGame1(btn, choice) {
+    if (answered) return;
+    answered = true;
+    const q = game1Data[currentIndex];
+    const buttons = document.querySelectorAll('.opt-btn');
+
+    if (choice === q.answer) {
+      btn.classList.add('correct');
+      currentGameScore++;
+      playCorrect();
+      showFeedback(true, q.note);
+    } else {
+      btn.classList.add('wrong');
+      buttons.forEach(b => {
+        if (b.textContent.includes(q.answer)) b.classList.add('correct');
+      });
+      playWrong();
+      showFeedback(false, `Қате! Дұрыс жауабы: ${q.answer}.`);
+    }
+  }
+
+  function checkGame2(btn, choice) {
+    if (answered) return;
+    answered = true;
+    const q = game2Data[currentIndex];
+    const buttons = document.querySelectorAll('.opt-btn');
+    document.getElementById('blankSlot').textContent = q.answer;
+
+    if (choice === q.answer) {
+      btn.classList.add('correct');
+      currentGameScore++;
+      playCorrect();
+      showFeedback(true, q.note);
+    } else {
+      btn.classList.add('wrong');
+      buttons.forEach(b => {
+        if (b.textContent === q.answer) b.classList.add('correct');
+      });
+      playWrong();
+      showFeedback(false, `Қате! Дұрыс сөз: «${q.answer}».`);
+    }
+  }
+
+  function checkGame3(btn, choice) {
+    if (answered) return;
+    answered = true;
+    const q = game3Data[currentIndex];
+    const buttons = document.querySelectorAll('.opt-btn');
+
+    if (choice === q.answer) {
+      btn.classList.add('correct');
+      currentGameScore++;
+      playCorrect();
+      showFeedback(true, `Тамаша! Дұрыс жауабы: ${q.answer}.`);
+    } else {
+      btn.classList.add('wrong');
+      buttons.forEach(b => {
+        if (b.textContent === q.answer) b.classList.add('correct');
+      });
+      playWrong();
+      showFeedback(false, `Қате! Дұрыс жауабы: ${q.answer}.`);
+    }
+  }
+
+  function nextQuestion() {
+    const list = getQuestions();
+    currentIndex++;
+    if (currentIndex < list.length) {
+      renderQuestion();
+    } else {
+      finishGame();
+    }
+  }
+
+  function finishGame() {
+    const list = getQuestions();
+    scores[currentGame] = Math.max(scores[currentGame], currentGameScore);
+    completed[currentGame] = true;
+    updateTotalScore();
+
+    const metaEl = document.getElementById(`meta${currentGame}`);
+    metaEl.textContent = `${list.length} тапсырма • Ойналды (${scores[currentGame]}/${list.length} ұпай) ✅`;
+    document.getElementById(`menuBtn${currentGame}`).classList.add('done');
+
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+
+    const ratio = currentGameScore / list.length;
+    document.getElementById('resStars').textContent = ratio === 1 ? '🌟🌟🌟' : (ratio >= 0.5 ? '⭐⭐' : '⭐');
+    document.getElementById('resTitle').textContent = ratio === 1 ? 'Керемет! Барлығы дұрыс!' : 'Жақсы нәтиже!';
+    document.getElementById('resText').textContent = `Сен ${list.length} тапсырманың ${currentGameScore}-не дұрыс жауап бердің!`;
+    playCorrect();
+  }
+</script>
+</body>
+</html>
